@@ -2,7 +2,7 @@
 title: "October 2026 Top 40 New CRAN Packages"
 author: "Joseph Rickert"
 date: 2026-11-29
-description: "Four hundred Fifteen new ppackages were submitted to CRAN in October. Here are my Top 40 picks in seventeen categories: Agriculture, Control Charts, Decision Theory, Ecology, Epidemiology, Finance, Genomics, Machine Learning, Mathematics, Medical Statistics, Probability, Public Health, Statistics, Time Series, Utilities, and Visualization. The CRAN Top 40 is an attempt to sort through the massive amount of new packages submitted to CRAN every month and find forty, interesting packages that demonstrate the broad use of the R language, and appeal to a wide audience of potential users. If you take the time to scan through the post, I hope you will find something interesting and maybe even useful."
+description: "Four hundred fifteen new ppackages were submitted to CRAN in October. Here are my Top 40 picks in seventeen categories: Agriculture, Control Charts, Decision Theory, Ecology, Epidemiology, Finance, Genomics, Machine Learning, Mathematics, Medical Statistics, Probability, Public Health, Statistics, Time Series, Utilities, and Visualization. The CRAN Top 40 is an attempt to sort through the massive amount of new packages submitted to CRAN every month and find forty, interesting packages that demonstrate the broad use of the R language, and appeal to a wide audience of potential users. If you take the time to scan through the post, I hope you will find something interesting and maybe even useful."
 image: "shaman.png"
 image-alt: "Visualization of region with scores"
 categories: "Top 40"
