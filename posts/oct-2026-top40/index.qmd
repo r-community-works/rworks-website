@@ -2,7 +2,7 @@
 title: "October 2026 Top 40 New CRAN Packages"
 author: "Joseph Rickert"
 date: 2026-11-29
-description: "Four hundred Fifteen new ppackages were submitted to CRAN in October. Here are my Top 40 picks in seventeen categories: Agriculture, Control Charts, Decision THeory, Ecology, Epidemiology, Finance, Genomics, Machine Learning, Mathematics, Medical Statistics, Probability, Public Health, Statistics, Time Series, Utilities, and Visualization. The CRAN Top 40 is an attempt to sort through the massive amount of new packages submitted to CRAN every month and find forty, interesting packages that demonstrate the broad use of the R language, and appeal to a wide audience of potential users. If you take the time to scan through the post, I hope you will find something interesting and maybe even useful."
+description: "Four hundred Fifteen new ppackages were submitted to CRAN in October. Here are my Top 40 picks in seventeen categories: Agriculture, Control Charts, Decision Theory, Ecology, Epidemiology, Finance, Genomics, Machine Learning, Mathematics, Medical Statistics, Probability, Public Health, Statistics, Time Series, Utilities, and Visualization. The CRAN Top 40 is an attempt to sort through the massive amount of new packages submitted to CRAN every month and find forty, interesting packages that demonstrate the broad use of the R language, and appeal to a wide audience of potential users. If you take the time to scan through the post, I hope you will find something interesting and maybe even useful."
 image: "shaman.png"
 image-alt: "Visualization of region with scores"
 categories: "Top 40"
@@ -212,7 +212,7 @@ format: html
 ### Utilities
 
 
-[controlledburn](https://cran.r-project.org/package=controlledburn) v0.3.2: Rasterize polygon, line, and point geometry without materializing any pixel values. For polygons compute exact coverage fractions for polygon-grid intersections, returning sparse tables: run-length encoded interior cells and individually weighted boundary cells. The scanline algorithm is O(perimeter) in both time and memory using the scan line fill attributed to [Wylie et al. (1967)](doi:10.1145/1465611.1465619). Exact coverage fractions use the exactextract algorithm from the `exactextractr` `fasterize` packages. See the vignettes[Algorithms](https://cran.r-project.org/web/packages/controlledburn/vignettes/algorithms.html) and [Architecture](https://cran.r-project.org/web/packages/controlledburn/vignettes/architecture.html).
+[controlledburn](https://cran.r-project.org/package=controlledburn) v0.3.2: Rasterize polygon, line, and point geometry without materializing any pixel values. For polygons compute exact coverage fractions for polygon-grid intersections, returning sparse tables: run-length encoded interior cells and individually weighted boundary cells. The scanline algorithm is O(perimeter) in both time and memory using the scan line fill attributed to [Wylie et al. (1967)](doi:10.1145/1465611.1465619). Exact coverage fractions use the exactextract algorithm from the `exactextractr` `fasterize` packages. See the vignettes [Algorithms](https://cran.r-project.org/web/packages/controlledburn/vignettes/algorithms.html) and [Architecture](https://cran.r-project.org/web/packages/controlledburn/vignettes/architecture.html).
 
 ![](controlledburn.png){fig-alt="Polygon under teo different classification schemes"}
 
