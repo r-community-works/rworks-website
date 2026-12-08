@@ -4,7 +4,9 @@ author: "Joseph Rickert"
 date: 2026-12-10
 bibliography: PatientDCE.bib
 csl: ieee.csl
-description: ""
+description: "The increasing use of AI and other computational resources in clinical practice is approaching the point where clinicians will be able to use sophisticated tools to increase the participation of patients in making treatment decisions. This post imagines using cost-effectiness analysis (CEA), usually applied to populations of patients, to choose between alternative drugs. A simple model is developed to show how CEA theory may be addapted for this purpose. The model uses patient utilities and willingness to pay to chose among alternatives when the prescribed drug is too expensive."
+image: "CUplot.png"
+image-alt: "Plot of cost-utility plane"
 categories: ""
 editor: source
 format:
@@ -27,7 +29,7 @@ When a straightforward resolution is not possible, it would be helpful if the ph
 4. The concept of willingness to pay (defined and discussed below) can be estimated by talking with the patient.
 5. The physician's health care team is equipped with an interactive model that implements the logic described below.
 
-Note the distinction between patient burden and the side effects of the drug. For a drug, patient burden might be the necessity to self-inject the drug or to sit through frequent multi-hour infusion sessions. Patient burden might be the inability to complete writing a book while the associated side effect might be the inability to concentrate. Patient burden is rarely explicitly considered in physician-patient interactions. (See for example [@heckman2015; @may2009; @eton2012; @shippee2012].)
+Note the distinction between patient burden and the side effects of the drug. For a drug, patient burden might be the necessity to self-inject the drug or to sit through frequent multi-hour infusion sessions. Patient burden might be the inability of a terminal patient to complete writing a book while the associated side effect might be the inability to concentrate. Patient burden is rarely explicitly considered in physician-patient interactions. (See for example [@heckman2015; @may2009; @eton2012; @shippee2012].)
 
 
 ## Purpose of this Document
