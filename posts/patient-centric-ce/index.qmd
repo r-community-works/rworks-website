@@ -1,0 +1,1521 @@
+---
+title: "A Simple Model illustrating Patient-Centric Cost-Effectiveness Analysis"
+author: "Joseph Rickert"
+date: 2026-12-10
+bibliography: PatientDCE.bib
+csl: ieee.csl
+description: "The increasing use of AI and other computational resources in clinical practice will enable clinicians to expand the opportunities for patients to participate in treatment decisions. This post imagines using cost-effectiveness analysis (CEA), usually applied to populations of patients in public health settings, to help an individual patient choose among alternative drugs when the prescribed drug is too expensive. A simple model based on patient-centric utilities and the concept of willingness to pay illustrates how CEA theory may be adapted."
+image: "CUplot.png"
+image-alt: "Plot of cost-utility plane"
+categories: ""
+editor: source
+format:
+  html:
+    toc: true
+    code-fold: show
+execute:
+  warning: false
+---
+
+## Introduction
+
+The following is a typical scenario that plays out in the United States when a physician prescribes an expensive drug for a serious medical condition. The physician calls in the prescription to the patient's pharmacy without previously reviewing either the relative cost of the drug or common side effects with the patient. Surveys of U.S. physicians and patients indicate that out-of-pocket costs are seldom discussed [@alexander2003], and an analysis of audio taped office visits found that cost or insurance coverage was discussed for only about 12% of newly prescribed medications [@tarn2006]. At the pharmacy, the patient balks at the price and may be unable to pay for the drug. The patient calls the physician to ask if there are alternatives. In some cases, the physician may be able to prescribe a less expensive, generic alternative that can effectively treat the patient.
+
+When a straightforward resolution is not possible, it would be helpful if the physician and her support team were equipped with practical tools to guide the patient through a personal cost-effectiveness evaluation that would proceed in a similar fashion to the kinds of cost-effectiveness analyses that are undertaken in managed health care systems [@weinstein1977; @gold1996; @drummond2015]. This scenario assumes that:
+
+1. The physician is able to recommend some number of alternative drugs along with a probability estimate for the effectiveness of each drug in addressing the patient's problem.
+2. The physician or the medical support team is able to work with the patient to construct a patient-specific utility function that includes the effectiveness of the drug, the patient's burden in following the treatment regimen for the drug, and the probability of the patient experiencing serious side effects.
+3. Patients are able to determine their out-of-pocket costs for the prescribed and the alternative drugs.
+4. The concept of willingness to pay (defined and discussed below) can be estimated by talking with the patient.
+5. The physician's health care team is equipped with an interactive model that implements the logic described below.
+
+Note the distinction between patient burden and the side effects of the drug. For a drug, patient burden might be the necessity to self-inject the drug or to sit through frequent multi-hour infusion sessions. Patient burden might be the inability of a terminal patient to complete writing a book while the associated side effect might be the inability to concentrate. Patient burden is rarely explicitly considered in physician-patient interactions. (See for example [@heckman2015; @may2009; @eton2012; @shippee2012].)
+
+
+## Purpose of this Document
+
+This document implements a simple "toy" model that illustrates what a patient-centric cost-effectiveness analysis for involving the patient in a physician's decision to prescribe a drug might look like. It is not the tool that a physician might use, as imagined in the Introduction above. Rather, it is an attempt to show the analysis that would be going on "under the covers" in that imagined tool.
+
+## Setup
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: setup
+
+# tidyverse supplies dplyr/tidyr/purrr (data wrangling), tibble (tribble) and
+# ggplot2 (plots). knitr provides kable() for tidy HTML tables.
+library(tidyverse)
+library(scales)
+library(knitr)
+
+# Show missing values in kable() tables as a dash.
+options(knitr.kable.NA = "\u2013")
+```
+
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: utilities
+
+# Helper functions and constants used throughout the document. The validation helper
+# is called in the Validation section. The sweep helpers are used in the cost-utility
+# panels; they call patient_utility() (defined in the Patient utility section), so
+# nothing in them runs until that exists. The cost-effectiveness and willingness-to-pay
+# helpers are at the end of this block.
+
+# Allowed burden categories, in increasing order of burden.
+burden_levels <- c("Low", "Medium", "High")
+
+# Fail early, with a readable message, if the drug table breaks the rules in
+# `ProjectGoal`. Returns the table with `burd` converted to an ordered factor
+# (Low < Medium < High).
+validate_drugs <- function(df, min_peff = 0) {
+  # Every column that must be a probability or a 0-1 severity.
+  prob_cols <- c("peff", str_c("sp", 1:3), str_c("sv", 1:3))
+
+  # stopifnot() with named conditions reports the name as the error message.
+  # The missing-value check comes first: with an NA, the comparisons below return NA
+  # rather than FALSE, and stopifnot() would report the wrong message.
+  stopifnot(
+    "no missing values allowed" = !anyNA(df),
+    "drug names must be unique" = !anyDuplicated(df$drug),
+    "exactly one prescribed drug (P) is required" = sum(df$role == "prescribed") == 1,
+    "role must be 'prescribed' or 'alternative'" =
+      all(df$role %in% c("prescribed", "alternative")),
+    "probabilities and severities must be in [0, 1]" =
+      all(df[prob_cols] >= 0 & df[prob_cols] <= 1),
+    "every drug must have peff >= min_peff" = all(df$peff >= min_peff),
+    "burd must be Low, Medium or High" = all(df$burd %in% burden_levels),
+    "cost must be non-negative" = all(df$cost >= 0)
+  )
+
+  # Ordered factor so burden can be compared/sorted meaningfully.
+  df |>
+    mutate(burd = factor(burd, levels = burden_levels, ordered = TRUE))
+}
+
+# Readable names for the three weights.
+weight_labels <- c(
+  effectiveness = "Effectiveness weight",
+  side_effects = "Side-effects weight",
+  burden = "Burden weight"
+)
+
+# Set one attribute's weight to `value` and rescale the other two weights
+# proportionally so they keep their ratio and the total stays at 1.
+rescale_weights <- function(base, attr, value) {
+  stopifnot(
+    "attr must be one of the weight names" = attr %in% names(base),
+    "value must be in [0, 1]" = value >= 0 && value <= 1
+  )
+  others <- setdiff(names(base), attr)
+  out <- base
+  out[others] <- base[others] / sum(base[others]) * (1 - value)
+  out[[attr]] <- value
+  out
+}
+
+# Recompute every drug's utility on a grid of values for one weight.
+# Returns one row per drug x grid value, with the swept weight in column `w`.
+sweep_weight <- function(drugs, prefs, attr, grid = seq(0, 1, by = 0.01)) {
+  map_dfr(grid, \(v) {
+    prefs_v <- prefs
+    prefs_v$weights <- rescale_weights(prefs$weights, attr, v)
+    patient_utility(drugs, prefs_v) |>
+      transmute(drug, utility, w = v)
+  })
+}
+
+# Highest-utility drug at each grid value of the swept weight.
+# If the previous winner is still within `tol` of the maximum (an exact tie), it
+# stays the winner, so ties are never reported as switches.
+pick_winners <- function(sweep, tol = 1e-9) {
+  by_w <- sweep |> arrange(w) |> group_split(w)
+  winners <- character(length(by_w))
+  current <- NA_character_
+
+  for (i in seq_along(by_w)) {
+    u <- by_w[[i]]
+    still_top <- !is.na(current) && u$utility[u$drug == current] >= max(u$utility) - tol
+    if (!still_top) current <- u$drug[which.max(u$utility)]
+    winners[i] <- current
+  }
+
+  tibble(w = map_dbl(by_w, \(x) x$w[1]), drug = winners)
+}
+
+# Find where the highest-utility drug changes along the sweep.
+# Returns one row per switch: the drug that was best before (`from`), the drug
+# that is best afterwards (`to`), and the exact tie point `w_switch`.
+# Assumes at most one switch between adjacent grid points.
+find_switches <- function(sweep) {
+  best <- pick_winners(sweep)
+
+  # Positions in `best` where the winner differs from the previous grid point.
+  change_at <- which(best$drug != lag(best$drug))
+
+  # No switch at all: return a correctly typed empty table.
+  if (length(change_at) == 0) {
+    return(tibble(from = character(), to = character(), w_switch = numeric()))
+  }
+
+  map_dfr(change_at, \(i) {
+    from <- best$drug[i - 1]
+    to <- best$drug[i]
+    w0 <- best$w[i - 1]
+    w1 <- best$w[i]
+
+    # Utility gap (from minus to) at the grid points either side of the switch.
+    gap <- \(w_val) {
+      u <- sweep |> filter(w == w_val)
+      u$utility[u$drug == from] - u$utility[u$drug == to]
+    }
+    gap0 <- gap(w0)
+    gap1 <- gap(w1)
+
+    # The gap is linear in w, so its zero is found by linear interpolation.
+    tibble(from = from, to = to, w_switch = w0 + (w1 - w0) * gap0 / (gap0 - gap1))
+  })
+}
+
+# Run the full sweep for one weight. Returns a list with the sweep itself and the
+# switch points where the highest-utility drug changes.
+weight_sensitivity <- function(drugs, prefs, attr, grid = seq(0, 1, by = 0.01)) {
+  sweep <- sweep_weight(drugs, prefs, attr, grid)
+  list(sweep = sweep, switches = find_switches(sweep))
+}
+
+# Rerun the cost-effectiveness classification at every grid value of a sweep.
+# Returns one row per drug x grid value: status, ICERs and the comparison with P.
+cea_over_sweep <- function(sweep, drugs) {
+  sweep |>
+    # The sweep only holds utility; the dominance analysis also needs cost and role.
+    left_join(select(drugs, drug, role, cost), by = "drug") |>
+    group_by(w) |>
+    group_modify(\(d, key) cost_effectiveness(d)) |>
+    ungroup()
+}
+
+# ---- Cost-effectiveness and dominance ----
+
+# Label every drug as "frontier", "dominated" or "extendedly dominated".
+# Input needs columns: drug, cost, utility.
+classify_dominance <- function(df) {
+  # Cheapest first; ties broken by higher utility first.
+  df <- df |> arrange(cost, desc(utility))
+
+  # Step 1 - strict dominance. Drug i is dominated if some drug costs no more,
+  # gives at least as much utility, and is strictly better on at least one of
+  # the two. (A drug never dominates itself because "strictly better" fails.)
+  strictly_dominated <- map_lgl(seq_len(nrow(df)), \(i) {
+    any(
+      df$cost <= df$cost[i] & df$utility >= df$utility[i] &
+        (df$cost < df$cost[i] | df$utility > df$utility[i])
+    )
+  })
+  df$status <- if_else(strictly_dominated, "dominated", "frontier")
+
+  # Step 2 - extended dominance. Among the remaining drugs (sorted by cost, with
+  # utility increasing), the ICER of each step up must increase. If a step's ICER
+  # is lower than the one before it, the drug in the middle is extendedly
+  # dominated: it is never the best choice. Remove one drug and re-check,
+  # because removing it changes the neighboring ICERs.
+  repeat {
+    cand <- df |> filter(status == "frontier") |> arrange(cost)
+    if (nrow(cand) < 3) break
+
+    # step_icer[k] = ICER of candidate k+1 relative to candidate k.
+    step_icer <- diff(cand$cost) / diff(cand$utility)
+    # diff(step_icer)[k] < 0 means step k+1 is cheaper per utility than step k,
+    # so candidate k+1 (the shared drug) is extendedly dominated.
+    bad <- which(diff(step_icer) < 0)
+    if (length(bad) == 0) break
+
+    df$status[df$drug == cand$drug[bad[1] + 1]] <- "extendedly dominated"
+  }
+
+  df
+}
+
+# Build the full cost-effectiveness table from the output of patient_utility().
+cost_effectiveness <- function(drug_utility) {
+  # The prescribed drug P is the reference comparator.
+  ref <- drug_utility |> filter(role == "prescribed")
+  stopifnot("exactly one prescribed drug is required" = nrow(ref) == 1)
+
+  classified <- classify_dominance(drug_utility)
+
+  # ICER along the frontier: each frontier drug versus the next-cheaper one.
+  # The cheapest frontier drug has no predecessor, so its value is NA.
+  frontier_icer <- classified |>
+    filter(status == "frontier") |>
+    arrange(cost) |>
+    mutate(icer_frontier = (cost - lag(cost)) / (utility - lag(utility))) |>
+    select(drug, icer_frontier)
+
+  classified |>
+    left_join(frontier_icer, by = "drug") |>
+    mutate(
+      # Incremental cost and utility relative to P.
+      delta_cost = cost - ref$cost,
+      delta_utility = utility - ref$utility,
+      # ICER vs P; undefined for P itself and when utilities are exactly equal.
+      icer_vs_P = if_else(
+        drug == ref$drug | delta_utility == 0, NA_real_, delta_cost / delta_utility
+      ),
+      # Plain-language description of where the drug sits relative to P.
+      vs_P = case_when(
+        drug == ref$drug ~ "reference",
+        delta_cost <= 0 & delta_utility >= 0 ~ "dominates P",
+        delta_cost >= 0 & delta_utility <= 0 ~ "dominated by P",
+        delta_cost > 0 & delta_utility > 0 ~ "costlier, more effective",
+        delta_cost < 0 & delta_utility < 0 ~ "cheaper, less effective"
+      )
+    ) |>
+    select(
+      drug, role, cost, utility, status, icer_frontier,
+      delta_cost, delta_utility, icer_vs_P, vs_P
+    )
+}
+
+# ---- Net monetary benefit and willingness to pay ----
+
+# Net monetary benefit of every drug at a willingness to pay of `wtp`, plus the
+# incremental NMB versus P (positive means the drug is worth more to the patient
+# than P). Input needs columns: drug, role, cost, utility.
+net_benefit <- function(df, wtp) {
+  stopifnot("wtp must be a single non-negative number" =
+              is.numeric(wtp) && length(wtp) == 1 && wtp >= 0)
+  ref <- df |> filter(role == "prescribed")
+  stopifnot("exactly one prescribed drug is required" = nrow(ref) == 1)
+
+  df |>
+    mutate(
+      nmb = wtp * utility - cost,
+      nmb_vs_P = nmb - (wtp * ref$utility - ref$cost)
+    )
+}
+
+# Best drug at `wtp`: highest NMB, with ties (within `tol`) going to the cheaper drug.
+best_at_wtp <- function(df, wtp, tol = 1e-9) {
+  scored <- net_benefit(df, wtp) |> arrange(cost)
+  scored$drug[which(scored$nmb >= max(scored$nmb) - tol)[1]]
+}
+
+# Range of wtp over which each frontier drug is the best choice. A frontier drug
+# becomes best once wtp passes its ICER versus the next-cheaper frontier drug, and
+# stops being best at the next frontier drug's ICER.
+wtp_ranges <- function(cea) {
+  cea |>
+    filter(status == "frontier") |>
+    arrange(cost) |>
+    transmute(
+      drug, cost, utility,
+      from_wtp = coalesce(icer_frontier, 0),
+      to_wtp = lead(icer_frontier, default = Inf)
+    )
+}
+
+# Convert the effectiveness-anchored wtp_eff (USD per month per 10 percentage points
+# of effectiveness) into USD per month per unit of utility.
+wtp_per_utility <- function(prefs) {
+  check_preferences(prefs)
+  w_eff <- prefs$weights[["effectiveness"]]
+  stopifnot("the effectiveness weight must be above 0 to convert wtp_eff" = w_eff > 0)
+  10 * prefs$wtp_eff / w_eff
+}
+```
+
+
+
+## Input parameters
+
+Every input to the model is set in the single code block below. Input sections of the code include:
+
+* The drug table
+* The patient preferences (attribute weights, which are commonly estimated with discrete choice experiments [@bridges2011; @debekkergrob2012])
+* Control parameters for the simulation
+* Plot settings
+
+Edit values there and re-render to explore a what-if scenario. Nothing else in the document contains input values.
+
+The drug table has one row per drug and short column names:
+
+| Column | Meaning | Values |
+|:-------|:--------|:-------|
+| `drug` | Drug label | any unique text |
+| `role` | Prescribed by the doctor, or an alternative | `prescribed` (exactly one row) / `alternative` |
+| `peff` | Probability the drug effectively treats the ailment | 0 to 1 |
+| `sp1`, `sp2`, `sp3` | Probability of Side Effect 1, 2, 3 | 0 to 1 |
+| `sv1`, `sv2`, `sv3` | Severity of Side Effect 1, 2, 3 | 0 (no harm) to 1 (worst) |
+| `burd` | Burden of complying with the dosing directions | Low / Medium / High |
+| `cost` | Cost of the drug to the patient per month | USD, >= 0 |
+
+Side Effect 1 is a drug's most serious side effect and Side Effect 3 its third most
+serious. Side effects are not named; only their probabilities and severities enter the
+model, and they are assumed to occur independently.
+
+```{r}
+#| message: true
+#| warning: true
+#| code-fold: true
+#| label: inputs
+
+# ---- 1. Drugs ----------------------------------------------------------------
+# One row per drug; see the column table above. Exactly one row must have role
+# "prescribed" (the reference drug P).
+drugs_raw <- tribble(
+  ~drug, ~role,        ~peff, ~sp1, ~sv1, ~sp2, ~sv2, ~sp3, ~sv3, ~burd,    ~cost,
+  "P",   "prescribed", 0.85,  0.10, 0.10, 0.05, 0.10, 0.02, 0.20, "Low",    125,
+  "A1",  "alternative", 0.70, 0.15, 0.20, 0.12, 0.20, 0.04, 0.40, "Low",     45,
+  "A2",  "alternative", 0.62, 0.18, 0.25, 0.10, 0.30, 0.06, 0.60, "High",    60,
+  "A3",  "alternative", 0.80, 0.22, 0.25, 0.08, 0.50, 0.03, 0.70, "Low",     90,
+  "A4",  "alternative", 0.60, 0.25, 0.20, 0.15, 0.30, 0.05, 0.35, "High",    15
+)
+
+# Smallest allowed probability of effectiveness for any drug (0 turns the check off).
+min_peff <- 0.60
+
+# ---- 2. Patient preferences --------------------------------------------------
+# weights:      how much the patient cares about each attribute (must sum to 1).
+# burden_level: numeric burden of each category, 0 (lightest) to 1 (heaviest),
+#               non-decreasing from Low to High; a LOWER burden is better.
+# wtp_eff:      willingness to pay, in USD per month for each 10 percentage-point
+#               increase in the probability that the drug is effective.
+preferences <- list(
+  weights = c(effectiveness = 0.50, side_effects = 0.30, burden = 0.20),
+  burden_level = c(Low = 0, Medium = 0.5, High = 1),
+  wtp_eff = 25
+)
+
+# ---- 3. Probabilistic sensitivity analysis -----------------------------------
+# n_sims: number of simulations.
+# n_prob: Beta effective sample size for every probability (larger = tighter).
+# conc_w: Dirichlet concentration for the weights (larger = tighter).
+# seed:   random number seed, so results can be reproduced.
+# n_prob and conc_w are assumptions, not estimates.
+psa_settings <- list(
+  n_sims = 5000,
+  n_prob = 100,
+  conc_w = 30,
+  seed = 4817
+)
+
+# ---- 4. Plot settings --------------------------------------------------------
+# Grid step for the 3D utility surfaces, and the range of wtp_eff (USD per month
+# per 10 percentage points) shown on the acceptability curve.
+surface_step <- 0.02
+wtp_eff_grid <- seq(0, 100, by = 2.5)
+```
+
+### Drug Information As Entered
+
+This section shows the drug information as entered by the user and organized for analysis. The column headings are described in the table above.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: show-inputs
+
+drugs_raw |> kable()
+```
+
+In the preferences section above, the patient's willingness to pay (WTP) is set to
+`{r} dollar(preferences$wtp_eff)` per month per 10 percentage points of effectiveness. So, for example, a patient willing to pay $60 per month for a drug that is 80% effective would also be willing to pay $60 + `{r} dollar(preferences$wtp_eff)` for a drug that is 90% effective in treating the patient's ailment. WTP is anchored to effectiveness, which is usually the patient's most important trade-off, and
+is converted to a price per unit of utility later, to pick a single best drug.
+
+The weights and burden levels are set to:
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: show-preferences
+
+as_tibble(as.list(preferences$weights)) |>
+  kable(digits = 2, caption = "Attribute weights")
+
+as_tibble(as.list(preferences$burden_level[c("Low", "Medium", "High")])) |>
+  kable(digits = 2, caption = "Burden level by category")
+```
+
+Burden categories map to a burden level where **higher means a heavier burden and is
+worse for the patient**, in the same way that side-effect harm is a "bad" quantity. 
+
+The utility below uses $1 - b_d$, so a lower burden always adds more utility.
+
+
+### Patient effectiveness by drug
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: effectiveness-table
+
+drugs_raw |>
+  transmute(Drug = drug, Role = role, Effectiveness = peff,
+            `Effectiveness (%)` = 100 * peff) |>
+  arrange(desc(Effectiveness)) |>
+  kable(digits = 2)
+```
+
+### Validation
+
+This next section of code runs the validation function `validate_drugs()` which is defined in the utilities block above. It checks that the inputs make sense for the model.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: validate
+
+drugs <- validate_drugs(drugs_raw, min_peff = min_peff)
+```
+
+## Patient utility
+
+This section computes patient utilities. They are intended to be a numerical measure of how desirable a drug would be from the patient's point of view without considering costs [@torrance1986]. For each drug, utility combines the probable effectiveness of the drug, the burden of complying with procedures for being treated with the drug, and the probability and perceived severity of possible side effects.
+
+For drug $d$, the additive utility [@keeney1976; @thokala2016] (cost excluded) is
+
+$$U_d = w_{eff}\,p_{eff,d} + w_{se}\left(1 - \sum_{i=1}^{3} p_{i,d}\, s_{i,d}\right) + w_{burden}\left(1 - b_d\right)$$
+
+where $p_{i,d}$ and $s_{i,d}$ are the probability and severity of side effect $i$ and
+$b_d \in [0, 1]$ is the burden level of drug $d$ (0 = Low, 1 = High). A lower burden is
+better for the patient, so the burden term $1 - b_d$ is largest for the lowest-burden
+drugs, just as the side-effect term $1 - \sum p\,s$ is largest for the drugs with the
+least expected harm. Side effects are assumed independent, so the expected
+side-effect harm is the sum of probability $\times$ severity (capped at 1) [@torrance1986; @mtisa2011].
+Utility lies in $[0, 1]$.
+
+This section sanity-checks the preferences list before computing utilities.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: utility-fn
+
+# Sanity-check a preferences list before using it, so a typo in the weights
+# cannot silently produce meaningless utilities.
+check_preferences <- function(prefs) {
+  stopifnot(
+    "weights must be named effectiveness, side_effects, burden" =
+      setequal(names(prefs$weights), c("effectiveness", "side_effects", "burden")),
+    "weights must be non-negative and sum to 1" =
+      all(prefs$weights >= 0) && isTRUE(all.equal(sum(prefs$weights), 1)),
+    "burden_level must cover Low, Medium and High, with values in [0, 1]" =
+      setequal(names(prefs$burden_level), burden_levels) &&
+      all(prefs$burden_level >= 0 & prefs$burden_level <= 1),
+    "burden_level must not decrease from Low to Medium to High" =
+      !is.unsorted(prefs$burden_level[burden_levels]),
+    "wtp_eff must be a single non-negative number" =
+      is.numeric(prefs$wtp_eff) && length(prefs$wtp_eff) == 1 && prefs$wtp_eff >= 0
+  )
+  invisible(prefs)
+}
+
+# Compute each drug's utility from the validated drug table and a preferences list.
+# Returns one row per drug with the three weighted components (u_*) so that
+# later steps can plot where each drug's utility comes from.
+patient_utility <- function(drugs, prefs) {
+  check_preferences(prefs)
+  w <- prefs$weights
+
+  drugs |>
+    mutate(
+      # Expected side-effect harm: sum of probability x severity over the three
+      # side effects (independence assumed); capped at 1 to stay on the 0-1 scale.
+      se_harm = pmin(sp1 * sv1 + sp2 * sv2 + sp3 * sv3, 1),
+
+      # Unweighted 0-1 scores: higher is always better for the patient.
+      score_eff = peff,
+      score_se = 1 - se_harm,
+      # Look the burden level up by name (as.character() because burd is a factor).
+      # Higher burden is worse, so the score is 1 minus the level.
+      score_burden = 1 - unname(prefs$burden_level[as.character(burd)]),
+
+      # Weighted contributions to utility (these three add up to `utility`).
+      u_eff = w[["effectiveness"]] * score_eff,
+      u_se = w[["side_effects"]] * score_se,
+      u_burden = w[["burden"]] * score_burden,
+      utility = u_eff + u_se + u_burden
+    ) |>
+    select(drug, role, cost, se_harm, starts_with("score_"), starts_with("u_"), utility)
+}
+```
+
+This table summarizes the costs and utility components for each drug. Note that the components of utility (`u_eff` + `u_se` + `u_burden`) sum to the utility.
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: utility-table
+
+drug_utility <- patient_utility(drugs, preferences)
+drug_utility |> kable(digits = 3)
+```
+
+### The Composition of Patient Utility
+
+Each bar shows what share of a drug's total utility comes from effectiveness, side effects and burden (every bar sums to 100%). The total utility $U$ is in the axis label, because shares alone hide how high or low the total is. Drugs are listed from least expensive (top) to costliest (bottom). Shares depend on the patient's weights, so a large share for an attribute reflects both how much the patient cares about it and how well the drug scores on it.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: plot-components
+#| fig-width: 7
+#| fig-height: 4
+#| fig-alt: "Horizontal stacked bars, one per drug, showing the share of each drug's total utility that comes from effectiveness, side effects and burden. Each segment is labeled with its percentage, and each drug's total utility appears beside its name."
+
+drug_utility |>
+  select(drug, cost, utility, u_eff, u_se, u_burden) |>
+  # One row per drug x component so the components can be stacked.
+  pivot_longer(starts_with("u_"), names_to = "component", values_to = "contribution") |>
+  mutate(
+    # Share of the drug's total utility contributed by each component.
+    share = contribution / utility,
+    # Readable legend labels, in the same order as the utility formula.
+    component = factor(
+      component,
+      levels = c("u_eff", "u_se", "u_burden"),
+      labels = c("Effectiveness", "Side effects", "Burden")
+    ),
+    # Axis label carries the drug's total utility. Order drugs by cost;
+    # .desc = TRUE puts the cheapest at the top of the y axis.
+    drug_label = fct_reorder(str_glue("{drug} (U = {sprintf('%.2f', utility)})"), cost, .desc = TRUE),
+    # Text printed inside each segment; hidden for tiny shares to avoid clutter.
+    segment_label = if_else(share >= 0.03, scales::percent(share, accuracy = 1), NA_character_)
+  ) |>
+  ggplot(aes(x = share, y = drug_label, fill = component)) +
+  # reverse = TRUE stacks Effectiveness first (left), matching the utility formula.
+  geom_col(position = position_stack(reverse = TRUE)) +
+  geom_text(
+    aes(label = segment_label),
+    position = position_stack(vjust = 0.5, reverse = TRUE)
+  ) +
+  scale_x_continuous(labels = scales::percent) +
+  labs(
+    x = "Share of the drug's total utility",
+    y = NULL,
+    fill = "Component"
+  )
+```
+
+
+
+### Utility surfaces over all weight combinations
+
+The following plot offers another way to examine the utilities. Since the three weights sum to 1, every combination of weights is fixed by two of them: here the effectiveness weight (x axis) and the burden weight (y axis), with the side-effects weight $w_{se} = 1 - w_{eff} - w_{burden}$ implied. Only the triangle $w_{eff} + w_{burden} \le 1$ is valid. Its corners are the extreme patients who care only about side effects (origin), only about effectiveness ($w_{eff} = 1$) or only about burden ($w_{burden} = 1$).
+
+Utility is linear in the weights, so each drug's surface is a flat plane. At any point on the triangle, the highest surface is the drug with the highest utility, and the lines where two planes cross are the weights at which the highest-utility drug changes. The black points mark the patient's current weights. The plot is interactive: drag to rotate, scroll to zoom, and click a drug in the legend to hide or show its surface.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: surface-fns
+
+# Utility of every drug on a grid of (effectiveness, burden) weight pairs, with the
+# side-effects weight taken as the remainder. Pairs whose weights sum to more than 1
+# are dropped. Utility is rebuilt from the unweighted 0-1 scores in `drug_utility`,
+# which is much faster than calling patient_utility() at every grid point.
+utility_surface <- function(drug_utility, step = 0.02) {
+  grid <- seq(0, 1, by = step)
+
+  expand_grid(w_eff = grid, w_burden = grid) |>
+    mutate(w_se = 1 - w_eff - w_burden) |>
+    # Small tolerance so points on the edge of the triangle survive rounding error.
+    filter(w_se >= -1e-9) |>
+    mutate(w_se = pmax(w_se, 0)) |>
+    # Pair every weight combination with every drug's three scores.
+    cross_join(select(drug_utility, drug, starts_with("score_"))) |>
+    mutate(utility = w_eff * score_eff + w_se * score_se + w_burden * score_burden) |>
+    select(drug, w_eff, w_burden, w_se, utility)
+}
+
+# Reshape one drug's utilities into the matrix plotly expects: rows follow the y
+# axis (burden weight), columns follow the x axis (effectiveness weight). Cells
+# outside the valid triangle stay NA, which plotly leaves blank.
+surface_matrix <- function(surf, drug_name, grid) {
+  z <- matrix(NA_real_, nrow = length(grid), ncol = length(grid))
+  s <- filter(surf, drug == drug_name)
+  # Match by rounded values to avoid floating-point mismatches between grids.
+  row <- match(round(s$w_burden, 6), round(grid, 6))
+  col <- match(round(s$w_eff, 6), round(grid, 6))
+  z[cbind(row, col)] <- s$utility
+  z
+}
+
+# Interactive 3D plot with one surface per drug and the patient's current weights marked.
+plot_utility_surfaces <- function(surf, drug_utility, prefs, step = 0.02) {
+  grid <- seq(0, 1, by = step)
+  drug_names <- sort(unique(surf$drug))
+
+  # Same default ggplot2 hues as the 2D plots, so colours match across figures.
+  cols <- scales::hue_pal()(length(drug_names)) |> set_names(drug_names)
+
+  fig <- plotly::plot_ly()
+  for (d in drug_names) {
+    fig <- fig |>
+      plotly::add_surface(
+        x = grid, y = grid, z = surface_matrix(surf, d, grid),
+        name = d, showscale = FALSE, showlegend = TRUE, opacity = 0.85,
+        # A two-stop colour scale with the same colour twice gives a solid colour.
+        colorscale = list(c(0, 1), c(cols[[d]], cols[[d]]))
+      )
+  }
+
+  fig |>
+    # Black markers at the patient's current weights, one per drug.
+    plotly::add_markers(
+      x = prefs$weights[["effectiveness"]],
+      y = prefs$weights[["burden"]],
+      z = drug_utility$utility,
+      text = drug_utility$drug,
+      hoverinfo = "text+z",
+      marker = list(color = "black", size = 3),
+      name = "Current weights"
+    ) |>
+    plotly::layout(
+      scene = list(
+        xaxis = list(title = "Effectiveness weight"),
+        yaxis = list(title = "Burden weight"),
+        zaxis = list(title = "Patient utility")
+      ),
+      legend = list(title = list(text = "Drug"))
+    )
+}
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: plot-surfaces
+#| fig-height: 6
+
+utility_surf <- utility_surface(drug_utility, step = surface_step)
+plot_utility_surfaces(utility_surf, drug_utility, preferences, step = surface_step)
+```
+
+*Text description of the plot.* The two horizontal axes are the effectiveness weight and the burden weight, and the vertical axis is patient utility. Each drug is a flat, tilted surface in its own color, drawn over the triangle of valid weight combinations. Where two surfaces cross, the drug with the highest utility changes. The black points mark each drug's utility at the patient's current weights.
+
+
+
+## Cost-effectiveness and ICERs
+
+Utility says how good a drug is for this patient, but nothing about what it costs. Cost alone is no better guide: the cheapest drug is rarely the best one, and the best drug is rarely the cheapest. A cost-effectiveness analysis has to weigh the two together, and the difficulty is that they are measured in different units (dollars per month and a 0 to 1 utility score), so neither a table of costs nor a table of utilities can say which drug is better overall.
+
+Looking at each drug on its own does not solve this. Dividing a drug's total cost by its total utility gives a cost per unit of utility, but that ratio quietly compares the drug with an option that costs nothing and delivers nothing, which is not a real choice. The patient's actual question is comparative: *if I move from one drug to another, what do I get for the extra money?* The **incremental cost-effectiveness ratio (ICER)** [@weinstein1977; @drummond2015] answers exactly that question. It turns a pair of differences into a price per unit of benefit, and that price can be set against what the patient is willing to pay. ICERs are what make it possible to say that a costlier drug is, or is not, worth its extra cost. 
+
+### What is an ICER?
+
+An ICER compares two options, a *comparator* and an alternative, by dividing the extra cost by the extra utility:
+
+$$\text{ICER} = \frac{\Delta\text{cost}}{\Delta\text{utility}}
+= \frac{\text{cost}_{alt} - \text{cost}_{comp}}{U_{alt} - U_{comp}}$$
+
+Its unit is dollars per month per unit of utility, so it reads as the price of one more unit of utility. Utility runs from 0 to 1, so a whole unit is the entire scale and ICERs look large; dividing by ten gives the price of a 0.1 gain, which is easier to picture.
+
+As an illustration with made-up numbers (not the drug data), suppose Drug X costs
+\$40 per month and has utility 0.70, and Drug Y costs \$100 per month and has utility
+0.80. Moving from X to Y costs \$60 more and adds 0.10 utility, so
+
+$$\text{ICER}_{X \to Y} = \frac{100 - 40}{0.80 - 0.70} = \$600 \text{ per unit of utility},$$
+
+or \$60 for each additional 0.1 of utility. 
+
+Whether switching to the alternative is a good deal depends on the patient's willingness to pay for utility, $\lambda$. The move is worth making when the ICER is at most $\lambda$ [@johannesson1993; @gafni2006]. Before examining this decision rule there are three details worth pointing out.
+
+- **A positive ICER has two meanings.** If the alternative is costlier *and* better, the ICER is the price of the gain. If it is cheaper *and* worse, the ICER is the saving per unit of utility given up. In the table below, the `vs_P` column spells out which case applies.
+- **A negative ICER is not a price.** It occurs when one drug is both cheaper and better, or both costlier and worse. There is no trade-off to price, because one option simply beats the other. This is the idea of dominance [@karlsson1996], described next.
+- **The ICER is undefined when the two utilities are equal**, since the denominator is zero.
+
+### The cost-utility plane and dominance
+
+Looking at the same costs and utilities on a plane also shows which drugs can be dropped without explicitly looking at a willingness to pay. Plot each drug as a point with cost on the horizontal axis and utility on the vertical axis. This is the **cost-utility plane** [@black1990]. Up is better (more utility) and left is better (lower cost), so the ideal drug sits in the top-left corner. The line joining two drugs rises by $\Delta\text{utility}$ for every $\Delta\text{cost}$ it runs to the right, so its slope is $1/\text{ICER}$: a steep line means utility is cheap to buy, a flat line means it is expensive.
+
+Pick any drug as the comparator and place it at the center. Every other drug then falls into one of four regions, shown below.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: plot-quadrants
+#| fig-width: 6
+#| fig-height: 4.5
+#| fig-alt: "Schematic of the cost-utility plane with the comparator at the center. Upper left, cheaper and better, dominates the comparator. Lower right, costlier and worse, is dominated by it. Upper right and lower left are trade-offs, where the ICER is the price of the gain or the saving per unit of utility given up."
+
+# Schematic only: no drug data. Axes are the differences from the comparator, which
+# sits at the origin; text is placed in the middle of each quadrant.
+quadrants <- tribble(
+  ~x,  ~y, ~label,
+  -1,   1, "Cheaper and better\nDominates the comparator",
+   1,   1, "Costlier and better\nTrade-off: the ICER is the\nprice of the gain",
+  -1,  -1, "Cheaper and worse\nTrade-off: the ICER is the\nsaving per utility given up",
+   1,  -1, "Costlier and worse\nDominated by the comparator"
+)
+
+ggplot(quadrants, aes(x, y)) +
+  geom_hline(yintercept = 0) +
+  geom_vline(xintercept = 0) +
+  geom_text(aes(label = label), lineheight = 0.95) +
+  geom_point(data = tibble(x = 0, y = 0), size = 3) +
+  annotate("text", x = 0.08, y = 0.08, label = "Comparator", hjust = 0, vjust = 0) +
+  scale_x_continuous(limits = c(-2, 2), breaks = NULL) +
+  scale_y_continuous(limits = c(-2, 2), breaks = NULL) +
+  labs(
+    x = "Extra cost compared with the comparator (right = costlier)",
+    y = "Extra utility compared with the comparator (up = better)"
+  )
+```
+
+Only the lower-left and upper-right regions involve a trade-off, and only if the ICER is at a price worth paying. In the other two regions one drug is simply better on both counts.
+
+### Visualizing the Cost-utility plane
+
+This next plot shows the cost-utility plane for our particular example. Each point is a drug. The line joins the drugs on the efficiency frontier. Points below and to the right of it are dominated or extendedly dominated (see below). The ring marks P, the drug the doctor prescribed. The dashed line is the patient's willingness-to-pay line. It is drawn through the best drug at the patient's $\lambda$, with slope $1/\lambda$ (extra utility per extra dollar). Every point on it has the same net monetary benefit. Points above the line would offer a higher net monetary benefit. So the best drug is the one touching the line, and all other drugs lie below it. A steeper line (lower $\lambda$) favors cheaper drugs; a flatter line (higher $\lambda$) favors more effective ones.
+
+The plot uses the cost-effectiveness table `cea` and the willingness-to-pay price $\lambda$. Both are computed in the short chunk below and are defined and explained in the sections that follow.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: cea-compute
+
+# Cost-effectiveness table and the patient's price per unit of utility. Computed
+# here because the cost-utility plot below needs them; the functions come from the
+# utilities block. The sections that follow explain and tabulate these results.
+cea <- cost_effectiveness(drug_utility)
+lambda <- wtp_per_utility(preferences)
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: plot-cost-utility
+#| fig-width: 7
+#| fig-height: 5
+#| fig-alt: "Cost-utility plane with one point per drug, colored by dominance status: frontier, extendedly dominated or dominated. A solid line joins the frontier drugs in order of cost, a ring marks the prescribed drug P, and a dashed line shows the willingness-to-pay line through the best drug."
+
+
+# Frontier drugs only, ordered by cost, so geom_line joins them left to right.
+frontier_pts <- cea |>
+  filter(status == "frontier") |>
+  arrange(cost)
+
+# Willingness-to-pay line: the set of (cost, utility) points with the same net
+# monetary benefit as the best drug, utility = (nmb_best + cost) / lambda.
+best_drug <- best_at_wtp(cea, lambda)
+nmb_best <- net_benefit(cea, lambda) |> filter(drug == best_drug) |> pull(nmb)
+
+ggplot(cea, aes(x = cost, y = utility)) +
+  # Willingness-to-pay line (drawn first so it sits behind everything else).
+  geom_abline(slope = 1 / lambda, intercept = nmb_best / lambda, linetype = "dashed") +
+  # Efficiency frontier (drawn before the points so they sit on top of it).
+  geom_line(data = frontier_pts) +
+  # One point per drug, colored by dominance status.
+  geom_point(aes(color = status), size = 3) +
+  # Same fixed status colors as the sensitivity panels below.
+  scale_color_manual(
+    values = c(
+      "frontier" = "#F8766D",
+      "extendedly dominated" = "#00BA38",
+      "dominated" = "#619CFF"
+    ),
+    breaks = c("frontier", "extendedly dominated", "dominated")
+  ) +
+  # Hollow ring around the prescribed drug P. This is an annotation of the
+  # `role` column, so it does not duplicate the colour encoding of `status`.
+  geom_point(
+    data = filter(cea, role == "prescribed"),
+    shape = 1, size = 7
+  ) +
+  # Drug labels just above each point, except the cheapest drug: the frontier line
+  # leaves it upward, so its label goes below the point instead.
+  geom_text(aes(label = drug), data = filter(cea, cost > min(cost)), vjust = -1.4) +
+  geom_text(aes(label = drug), data = filter(cea, cost == min(cost)), vjust = 1.8) +
+  # Headroom so the labels are not clipped at the top or bottom of the panel.
+  scale_y_continuous(expand = expansion(mult = c(0.12, 0.1))) +
+  labs(
+    x = "Cost per month (USD)",
+    y = "Patient utility (0-1)",
+    color = "Status",
+    caption = str_glue(
+      "Dashed: willingness-to-pay line through the best drug ({best_drug}), ",
+      "lambda = {scales::dollar(lambda)} per unit of utility."
+    )
+  )
+```
+
+**Dominance.** A drug is **dominated** when another drug is both cheaper (or no costlier) and gives the patient at least as much utility, with a strict advantage on at least one of the two. Nobody would choose a dominated drug: the alternative is the same or better for less money. On the plot, a dominated drug sits below and to the right of a drug on the frontier. Under no willingness to pay would anyone choose a dominated drug, so it can be set aside, and no ICER needs to be computed against it.
+
+**Extended dominance.** This is subtler and needs three drugs. Take a cheap drug A, a middle drug B and a costly drug C, none of them strictly dominated. If the step from B to C buys utility at a *lower* price per unit than the step from A to B, then B is *extendedly dominated* [@cantor1994].
+
+On the plane, B lies below the straight line joining A and C. Anyone willing to pay B's price for its gain over A is also willing to pay C's lower price for the further gain, so they skip B and choose C; anyone unwilling to pay B's price stays with A. Either way B is never the best choice, which is why only the frontier drugs are candidates for the best choice.
+
+**The efficiency frontier** is what remains once dominated and extendedly dominated drugs are removed. Along it, from cheaper to costlier, each step has a higher ICER than the one before: every extra bit of utility costs more than the last. Each frontier drug is the best choice over a range of willingness to pay, bounded by its own ICER and that of the next drug up.
+
+Dominance matters for three reasons:
+
+- **It narrows the choice before anyone states a willingness to pay.** Dominated drugs are never the best choice at any price.
+- **It keeps ICERs meaningful.** ICERs are computed between neighbors on the frontier. An ICER against a dominated drug can be negative or misleadingly small.
+- **It underlies the decision rule in the next section.** The best drug at any
+  willingness to pay is always a frontier drug.
+
+Because utility depends on the patient's own weights, a drug's status is specific to this patient. The sensitivity analysis later shows how it changes as the weights move.
+
+### Two Comparisons using ICERs
+
+Two comparisons are shown below. The first is **against P**, the doctor's choice:
+incremental cost, incremental utility and the ICER relative to P, with the `vs_P` column describing the direction. The second is **along the efficiency frontier**: each drug is labeled as frontier, dominated or extendedly dominated, and each frontier drug gets an ICER versus the next-cheaper frontier drug.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: cea-table
+
+# `cea` was computed in the `cea-compute` chunk before the cost-utility plot.
+cea |> kable(digits = 3)
+```
+
+## Choosing a drug with a willingness-to-pay threshold and NMB
+
+The ICERs above say what each extra unit of utility costs, but not which drug to
+choose. That needs a price the patient is willing to pay per unit of utility,
+$\lambda$ (USD per month per unit of utility) [@johannesson1993; @gafni2006]. Conventional thresholds are set at the population level [@neumann2014]; here the threshold is the individual patient's. The patient states this price in terms of effectiveness, `wtp_eff`, the dollars per month for each 10 percentage-point gain in the probability that the drug works. A gain of $\Delta p$ in effectiveness raises utility by $w_{eff}\,\Delta p$, where $w_{eff}$ is the user-assigned weight of effectiveness. So a 10-point gain is worth $0.1\,w_{eff}$ utility units, and
+
+$$\lambda = \frac{10\,\text{wtp\_eff}}{w_{eff}}.$$
+
+A higher effectiveness weight means a 10-point gain is worth more utility, so the same dollar amount corresponds to a lower price per unit of utility: $\lambda$ falls as $w_{eff}$ rises. It is undefined when $w_{eff} = 0$, because then effectiveness adds nothing to utility. Each drug is then scored by its **net monetary benefit** [@stinnett1998; @claxton1999]
+
+$$NMB_d = \lambda\, U_d - \text{cost}_d$$
+
+and the best drug is the one with the highest NMB. Equivalently, moving to a more effective drug is worth it when its ICER is below $\lambda$. So the best drug at any $\lambda$ is a drug on the efficiency frontier, and each frontier drug is best over a range of $\lambda$ bounded by its ICER and the next frontier drug's ICER. Dominated drugs are never best. A tie goes to the cheaper drug.
+
+With a willingness to pay of `r scales::dollar(preferences$wtp_eff)` per month for each 10 percentage-point gain in effectiveness and an effectiveness weight of `r preferences$weights[["effectiveness"]]`, $\lambda =$ `r scales::dollar(lambda)` per month per unit of utility. The net benefit of each drug is below, with the best drug first.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: wtp-table
+
+wtp_table <- cea |>
+  net_benefit(lambda) |>
+  select(drug, cost, utility, status, nmb, nmb_vs_P) |>
+  arrange(desc(nmb), cost)
+
+wtp_table |> kable(digits = 2)
+```
+
+The table below lists the willingness-to-pay range over which each frontier drug is the best choice. 
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: wtp-ranges
+
+wtp_ranges(cea) |>
+  rename(`Best from wtp` = from_wtp, `Best up to wtp` = to_wtp) |>
+  kable(digits = c(0, 0, 2, 1, 1))
+```
+
+The plot shows the same thing: each line is a drug's NMB as $\lambda$ grows,
+so the highest line at any $\lambda$ is the best drug. Dashed lines mark where the best
+drug changes and the dotted line marks the patient's current $\lambda$.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: plot-wtp
+#| fig-width: 7
+#| fig-height: 5
+#| fig-alt: "Line plot of net monetary benefit against willingness to pay per unit of utility, with one line per drug. Dashed vertical lines mark where the best drug changes, and a dotted vertical line marks the patient's current willingness to pay."
+
+wtp_breaks <- wtp_ranges(cea) |> filter(from_wtp > 0)
+# Plot out past the last switch and past the patient's own wtp.
+wtp_max <- max(1.25 * max(wtp_breaks$from_wtp, 0), 1.5 * lambda)
+
+expand_grid(wtp = seq(0, wtp_max, length.out = 200), select(cea, drug, cost, utility)) |>
+  mutate(nmb = wtp * utility - cost) |>
+  ggplot(aes(x = wtp, y = nmb, color = drug)) +
+  geom_line() +
+  # Dashed: wtp at which the best drug changes (a frontier ICER).
+  geom_vline(data = wtp_breaks, aes(xintercept = from_wtp), linetype = "dashed") +
+  # Dotted: the patient's current willingness to pay.
+  geom_vline(xintercept = lambda, linetype = "dotted") +
+  labs(
+    x = "Willingness to pay, lambda (USD per month per unit of utility)",
+    y = "Net monetary benefit (USD per month)",
+    color = "Drug",
+    caption = "Dashed: the best drug changes. Dotted: the patient's current willingness to pay."
+  )
+```
+
+
+At $\lambda =\;$ `r scales::dollar(lambda)` the best drug is
+**`r best_at_wtp(cea, lambda)`**. Read the NMB as a monthly dollar value on
+the patient's own utility scale, not as money that changes hands: the numbers are only as meaningful as the weights and willingness to pay behind them.
+
+### Willingness to pay in terms of effectiveness
+
+Because $\lambda$ comes from the patient's price for effectiveness, each frontier drug's switch point can be read back in the same terms: the price per 10 percentage points of effectiveness at which the patient is indifferent between a drug and the next-cheaper frontier drug is $w_{eff}\,\text{ICER}/10$. The table gives the patient's own `wtp_eff` for comparison; a drug is worth its extra cost when `wtp_eff` is at least this price.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: wtp-eff-breakeven
+
+# Break-even wtp_eff for each frontier step up: the 10-point price at which the
+# patient is indifferent between this drug and the next-cheaper frontier drug.
+wtp_ranges(cea) |>
+  filter(from_wtp > 0) |>
+  transmute(
+    `Frontier step up to` = drug,
+    `Break-even wtp_eff` = preferences$weights[["effectiveness"]] * from_wtp / 10,
+    `Patient's wtp_eff` = preferences$wtp_eff,
+    `Worth it?` = if_else(`Patient's wtp_eff` >= `Break-even wtp_eff`, "yes", "no")
+  ) |>
+  kable(digits = 2)
+```
+
+
+
+## A Static Sensitivity Analysis
+
+Cost is fixed, but each drug's utility changes with the patient's weights, so the drugs move up and down the cost-utility plane and drop on and off the efficiency frontier. For each of the three one-at-a-time sweeps [@briggs2006; @briggs2012; @drummond2015], the panel below shows ten snapshots with the swept weight stepping evenly from 0 to 1 (the other two weights are rescaled proportionally). The strip above each snapshot gives all three weights at that step. The line is the efficiency frontier and the ring marks P. All snapshots share the same axes, so the movement of the drugs can be compared directly.
+
+**How to read the panels** (these notes apply to any inputs):
+
+- **Movement.** Cost is fixed, so a drug moves only up or down. A drug rises when the swept attribute is one it scores well on, and falls when it scores poorly. The vertical spread of a panel shows how much the swept weight matters.
+- **Frontier membership.** A drug that joins or leaves the line between two snapshots has changed its dominance status. The snapshots are spaced one ninth apart, so the weight at which this happens is located only approximately; a finer sweep (such as
+  `weight_sensitivity()` with a step of 0.01) pins it down.
+- **Rank changes.** Where two points swap vertical order, the highest-utility drug changes. The best-value drug at the patient's willingness to pay can change at a different place, because cost also enters.
+- **The cheapest drug.** The cheapest drug is always on the frontier, however low its utility, because nothing cheaper can dominate it. Frontier membership is therefore not a recommendation.
+- **Bunching.** When the points are close together vertically, the drugs are nearly interchangeable on utility at that weight and cost does most of the work in separating them.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: panel-fns
+
+# Ten-snapshot panel for one swept weight: the cost-utility plane at ten evenly
+# spaced values of the weight, laid out as a 2 x 5 grid of facets.
+plot_sweep_panel <- function(drugs, prefs, attr, n = 10) {
+  # Ten values from 0 to 1, inclusive of both ends.
+  grid <- seq(0, 1, length.out = n)
+
+  # Utilities and dominance status at each of the ten weight values.
+  snapshots <- sweep_weight(drugs, prefs, attr, grid) |>
+    cea_over_sweep(drugs) |>
+    mutate(
+      # Facet label with all three weights at this step, in a fixed order.
+      # Two lines keep the strip text from being clipped in narrow facets.
+      label = map_chr(w, \(v) {
+        w_now <- rescale_weights(prefs$weights, attr, v)
+        str_glue(
+          "Eff {sprintf('%.2f', w_now[['effectiveness']])} | ",
+          "SE {sprintf('%.2f', w_now[['side_effects']])}\n",
+          "Bur {sprintf('%.2f', w_now[['burden']])}"
+        )
+      }),
+      # Keep facets in order of the swept weight, not alphabetical order of the label.
+      label = factor(label, levels = unique(label[order(w)])),
+      status = factor(status, levels = c("frontier", "extendedly dominated", "dominated"))
+    )
+
+  ggplot(snapshots, aes(x = cost, y = utility)) +
+    # Efficiency frontier in each snapshot, joining frontier drugs by increasing cost.
+    geom_line(data = \(x) arrange(filter(x, status == "frontier"), label, cost)) +
+    geom_point(aes(color = status), size = 2.5) +
+    # Ring around the prescribed drug P.
+    geom_point(data = \(x) filter(x, role == "prescribed"), shape = 1, size = 6) +
+    # Labels above the points, except the cheapest drug, whose label goes below so the
+    # frontier line leaving it does not cross the label.
+    geom_text(aes(label = drug), data = \(x) filter(x, cost > min(cost)),
+              vjust = -1.2, size = 3) +
+    geom_text(aes(label = drug), data = \(x) filter(x, cost == min(cost)),
+              vjust = 1.8, size = 3) +
+    facet_wrap(vars(label), nrow = 2) +
+    # Fixed colours per status, so a status always has the same colour in every
+    # panel; statuses that never occur in a given sweep are left out of the legend.
+    scale_color_manual(
+      values = c(
+        "frontier" = "#F8766D",
+        "extendedly dominated" = "#00BA38",
+        "dominated" = "#619CFF"
+      )
+    ) +
+    # Padding on both axes so points and labels are not clipped at the panel edges.
+    scale_x_continuous(breaks = c(0, 50, 100), expand = expansion(mult = 0.15)) +
+    scale_y_continuous(expand = expansion(mult = c(0.12, 0.12))) +
+    labs(
+      title = str_glue("Varying the {str_to_lower(weight_labels[[attr]])}, 0 to 1"),
+      subtitle = "Eff = effectiveness weight, SE = side-effects weight, Bur = burden weight",
+      x = "Cost per month (USD)",
+      y = "Patient utility (0-1)",
+      color = "Status"
+    )
+}
+```
+
+### Effectiveness weight
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: panel-effectiveness
+#| fig-width: 14
+#| fig-height: 7
+#| fig-alt: "Ten small cost-utility panels showing how the picture changes as the effectiveness weight rises from 0 to 1, with the side-effects and burden weights rescaled to compensate. Each panel shows the drugs colored by dominance status, the efficiency frontier as a line, and a ring around the prescribed drug P."
+
+plot_sweep_panel(drugs, preferences, "effectiveness")
+```
+
+Raising the effectiveness weight favors drugs with a high probability of effectiveness; at weight 0 effectiveness plays no part in utility.
+
+### Side-effects weight
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: panel-side-effects
+#| fig-width: 14
+#| fig-height: 7
+#| fig-alt: "Ten small cost-utility panels showing how the picture changes as the side-effects weight rises from 0 to 1, with the effectiveness and burden weights rescaled to compensate. Each panel shows the drugs colored by dominance status, the efficiency frontier as a line, and a ring around the prescribed drug P."
+
+plot_sweep_panel(drugs, preferences, "side_effects")
+```
+
+Raising the side-effects weight favors drugs with low expected harm (the sum of probability times severity); the drugs bunch together when their expected harms are similar.
+
+### Burden weight
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: panel-burden
+#| fig-width: 14
+#| fig-height: 7
+#| fig-alt: "Ten small cost-utility panels showing how the picture changes as the burden weight rises from 0 to 1, with the effectiveness and side-effects weights rescaled to compensate. Each panel shows the drugs colored by dominance status, the efficiency frontier as a line, and a ring around the prescribed drug P."
+
+plot_sweep_panel(drugs, preferences, "burden")
+```
+
+Raising the burden weight favors Low-burden drugs and penalizes High-burden ones. Because burden levels can span the full 0 to 1 range, this sweep can produce large movements.
+
+## Probabilistic sensitivity analysis
+
+The one-way sweeps move one weight at a time and ignore uncertainty in the probabilities.
+A probabilistic sensitivity analysis (PSA) [@doubilet1985; @claxton2005; @briggs2012] varies everything at once. Each of many
+simulations draws a fresh set of inputs from a distribution centered on the base case,
+recomputes every drug's utility and net monetary benefit, and records which drug is best.
+The share of simulations in which a drug wins is the probability that it is the best
+choice, given the uncertainty assumed.
+
+**What is varied, and how**
+
+- **Probabilities** (effectiveness and the three side-effect probabilities of each drug):
+  Beta draws [@briggs2006; @briggs2012] with mean equal to the base value, $p \sim \text{Beta}(n\,p_0,\ n\,(1-p_0))$.
+  The parameter $n$ acts like an effective sample size: larger $n$ means a tighter
+  distribution. With hypothetical inputs there is no data to estimate $n$ from, so it is
+  a stated assumption (`n_prob`).
+- **Weights**: Dirichlet draws [@gelman2013], generated from normalized gamma draws [@devroye1986], with mean equal to the patient's weights,
+  $w \sim \text{Dirichlet}(c\,w_0)$. The draws always sum to 1. The concentration $c$
+  (`conc_w`) plays the role of $n$: it expresses how firmly the patient holds the elicited
+  weights, and is also an assumption.
+- **Willingness to pay**: the patient states `wtp_eff` (USD per month per 10 percentage
+  points of effectiveness), held fixed. The price per unit of utility is recomputed in every
+  simulation as $\lambda = 10\,\text{wtp\_eff} / w_{eff}$, so a simulation in which the
+  patient cares more about effectiveness also values utility less per unit.
+
+Severities, burden categories and costs are held fixed: severities are the patient's own
+ratings, burden categories are assigned rather than estimated, and costs are known from
+the patient's insurance plan. Side effects are drawn independently of each other.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: psa-fns
+
+# Simulation settings (psa_settings) are set in the Input parameters section.
+
+# n draws from a Dirichlet(alpha), as normalised Gamma draws (no extra package needed).
+# Returns an n x length(alpha) matrix whose rows sum to 1.
+rdirichlet <- function(n, alpha) {
+  k <- length(alpha)
+  g <- matrix(rgamma(n * k, shape = rep(alpha, each = n)), nrow = n, ncol = k)
+  g <- g / rowSums(g)
+  colnames(g) <- names(alpha)
+  g
+}
+
+# Draw `n_sims` sets of inputs and return the resulting utilities.
+# Drugs are ordered by cost (columns), so ties in a later arg-max go to the cheaper
+# drug. Switching `vary_probs` / `vary_weights` off holds that group at its base
+# value, which isolates the source of uncertainty.
+psa_draw <- function(drugs, prefs, n_sims, n_prob, conc_w,
+                     vary_probs = TRUE, vary_weights = TRUE) {
+  check_preferences(prefs)
+  stopifnot("n_prob and conc_w must be positive" = n_prob > 0 && conc_w > 0)
+  drugs <- arrange(drugs, cost)
+  nd <- nrow(drugs)
+
+  # n_sims x n_drugs matrix of probabilities: Beta draws, or the base value repeated.
+  draw_prob <- function(p) {
+    if (!vary_probs) return(matrix(rep(p, each = n_sims), nrow = n_sims))
+    matrix(
+      rbeta(n_sims * nd, rep(p * n_prob, each = n_sims), rep((1 - p) * n_prob, each = n_sims)),
+      nrow = n_sims
+    )
+  }
+  # A fixed per-drug quantity repeated down the simulations.
+  per_drug <- \(x) matrix(rep(x, each = n_sims), nrow = n_sims)
+
+  w <- if (vary_weights) {
+    rdirichlet(n_sims, conc_w * prefs$weights)
+  } else {
+    matrix(
+      rep(prefs$weights, each = n_sims), nrow = n_sims,
+      dimnames = list(NULL, names(prefs$weights))
+    )
+  }
+
+  # Expected side-effect harm, capped at 1 exactly as in patient_utility().
+  harm <- pmin(
+    draw_prob(drugs$sp1) * per_drug(drugs$sv1) +
+      draw_prob(drugs$sp2) * per_drug(drugs$sv2) +
+      draw_prob(drugs$sp3) * per_drug(drugs$sv3),
+    1
+  )
+  # Burden score = 1 - burden level, so a lower burden gives higher utility.
+  burden <- per_drug(1 - unname(prefs$burden_level[as.character(drugs$burd)]))
+
+  # A length-n_sims weight vector times an n_sims x n_drugs matrix recycles down columns.
+  utility <- w[, "effectiveness"] * draw_prob(drugs$peff) +
+    w[, "side_effects"] * (1 - harm) +
+    w[, "burden"] * burden
+  colnames(utility) <- drugs$drug
+
+  list(utility = utility, weights = w, drugs = drugs$drug, cost = drugs$cost)
+}
+
+# Net monetary benefit of every drug in every simulation (n_sims x n_drugs), with
+# lambda recomputed from each simulation's effectiveness weight.
+psa_nmb <- function(draws, wtp_eff) {
+  lambda <- 10 * wtp_eff / draws$weights[, "effectiveness"]
+  lambda * draws$utility - matrix(rep(draws$cost, each = nrow(draws$utility)), nrow = nrow(draws$utility))
+}
+
+# Best drug in each simulation, either by net monetary benefit at `wtp_eff` or by
+# utility alone. Columns are ordered by cost, so `ties.method = "first"` favors the
+# cheaper drug.
+psa_best <- function(draws, wtp_eff, by = c("nmb", "utility")) {
+  by <- match.arg(by)
+  score <- if (by == "utility") draws$utility else psa_nmb(draws, wtp_eff)
+  draws$drugs[max.col(score, ties.method = "first")]
+}
+
+# Share of simulations won by each drug (zero for drugs that never win).
+win_shares <- function(best, drug_order) {
+  tibble(drug = factor(best, levels = drug_order)) |>
+    count(drug, .drop = FALSE) |>
+    mutate(prob = n / sum(n))
+}
+```
+
+### Which drug is best across the simulations?
+
+The base case names one best drug, but its inputs are uncertain. The question here is
+narrow: **how often does the base-case answer survive that uncertainty, and which inputs
+could overturn it?**
+
+In each simulation the winner is the drug with the highest net monetary benefit at the
+patient's willingness to pay of `r dollar(preferences$wtp_eff)` per 10 percentage points.
+
+To see which source of uncertainty matters, the simulations are run three ways: varying
+only the probabilities, varying only the weights, and varying both. The table gives the
+share of simulations each drug wins (`r psa_settings$n_sims` simulations per run; Beta
+$n =$ `r psa_settings$n_prob`, Dirichlet concentration $=$ `r psa_settings$conc_w`).
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: psa-run
+
+psa_scenarios <- tribble(
+  ~scenario,            ~vary_probs, ~vary_weights,
+  "Probabilities only", TRUE,        FALSE,
+  "Weights only",       FALSE,       TRUE,
+  "Both",               TRUE,        TRUE
+)
+
+set.seed(psa_settings$seed)
+psa_runs <- psa_scenarios |>
+  mutate(draws = map2(vary_probs, vary_weights, \(vp, vw) {
+    psa_draw(
+      drugs, preferences, psa_settings$n_sims, psa_settings$n_prob,
+      psa_settings$conc_w, vary_probs = vp, vary_weights = vw
+    )
+  })) |>
+  select(scenario, draws) |>
+  deframe()
+
+# Drugs from cheapest to costliest, used for a consistent order in tables and plots.
+drug_order <- arrange(drugs, cost)$drug
+
+p_best <- imap_dfr(psa_runs, \(draws, scenario) {
+  win_shares(psa_best(draws, preferences$wtp_eff), drug_order) |>
+    mutate(scenario = scenario)
+}) |>
+  mutate(scenario = factor(scenario, levels = psa_scenarios$scenario))
+
+p_best |>
+  select(-n) |>
+  pivot_wider(names_from = drug, values_from = prob) |>
+  arrange(scenario) |>
+  kable(
+    digits = 3, format.args = list(nsmall = 3),
+    caption = "Probability that each drug has the highest net monetary benefit"
+  )
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: psa-summary-values
+
+# `both` is the run that varies both groups; later tables and plots use it.
+both <- psa_runs[["Both"]]
+```
+
+**How to read the table**
+
+- **Compare each run with the base case.** If the base-case best drug wins nearly all
+  simulations in every run, the recommendation is robust to the uncertainty assumed. If
+  its share falls well below 100%, the choice is sensitive to the inputs.
+- **Look at the runner-up.** A drug with a non-trivial share is a real contender; a
+  drug that never wins can be set aside. The shares in a row sum to 1.
+- **Compare the three runs.** The run in which the share of the base-case best drug falls
+  furthest shows which group of inputs (probabilities or weights) is driving the
+  uncertainty. Weights enter net monetary benefit only through their *ratios*,
+  because $\text{NMB} = 10\,\text{wtp\_eff}\,(U / w_{eff}) - \text{cost}$, so
+  a draw that raises $w_{eff}$ also lowers $\lambda$.
+- **Allow for Monte Carlo error.** With `n_sims` simulations the standard error of a
+  share $p$ is about $\sqrt{p(1-p)/n_{sims}}$.
+- **Remember the assumptions.** The shares depend on the assumed Beta sample size
+  (`n_prob`) and Dirichlet concentration (`conc_w`) set in the Input parameters section.
+
+### Utility and incremental benefit by drug
+
+For the run that varies both groups: each drug's utility (mean and central 95% interval),
+how often it has the highest *utility* (ignoring cost), how often it has the highest *net
+monetary benefit* (as above), and how often its net monetary benefit exceeds that of
+P, the doctor's choice. Utility and net monetary benefit can name different drugs,
+because the higher-utility drug may cost more than the patient is willing to pay for the
+difference.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: psa-summary-table
+
+nmb_both <- psa_nmb(both, preferences$wtp_eff)
+best_nmb <- psa_best(both, preferences$wtp_eff)
+best_util <- psa_best(both, preferences$wtp_eff, by = "utility")
+
+psa_summary <- tibble(
+  drug = both$drugs,
+  cost = both$cost,
+  base_utility = drug_utility$utility[match(both$drugs, drug_utility$drug)],
+  mean_utility = colMeans(both$utility),
+  lower_95 = apply(both$utility, 2, quantile, probs = 0.025),
+  upper_95 = apply(both$utility, 2, quantile, probs = 0.975),
+  p_highest_utility = map_dbl(drug, \(d) mean(best_util == d)),
+  p_best_nmb = map_dbl(drug, \(d) mean(best_nmb == d)),
+  p_nmb_above_P = colMeans(nmb_both > nmb_both[, "P"])
+)
+
+psa_summary |>
+  rename(
+    Drug = drug, Cost = cost, `Base utility` = base_utility,
+    `Mean utility` = mean_utility, `Lower 95%` = lower_95, `Upper 95%` = upper_95,
+    `P(highest utility)` = p_highest_utility, `P(best NMB)` = p_best_nmb,
+    `P(NMB above P)` = p_nmb_above_P
+  ) |>
+  kable(digits = 3)
+```
+
+### Spread of utility on the cost-utility plane
+
+Each cloud is a drug's utility across the first 500 simulations (both groups varied);
+cost is fixed, so each drug sits in a vertical strip. Red crosses mark the base-case
+utilities. A wide strip means the drug's utility is sensitive to the uncertainty
+assumed, and overlap between the strips of neighboring drugs is where the ranking can
+change.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: plot-psa-plane
+#| fig-width: 7
+#| fig-height: 5
+#| fig-alt: "Cost-utility plane in which each drug appears as a vertical cloud of gray points showing its simulated utility across the probabilistic simulations. A red cross marks each drug's base-case utility, and each cloud is labeled with the drug name."
+
+# Long table of the first 500 simulations: one row per simulation x drug.
+psa_cloud <- both$utility[1:500, ] |>
+  as_tibble() |>
+  mutate(sim = row_number()) |>
+  pivot_longer(-sim, names_to = "drug", values_to = "utility") |>
+  mutate(cost = both$cost[match(drug, both$drugs)])
+
+ggplot(psa_cloud, aes(x = cost, y = utility)) +
+  geom_point(alpha = 0.15, size = 1) +
+  # Base-case utilities, labeled by drug (cost already separates the drugs).
+  geom_point(data = cea, shape = 4, size = 3, stroke = 1.2, color = "red") +
+  geom_text(data = cea, aes(label = drug), vjust = -1.2, nudge_x = 4) +
+  labs(
+    x = "Cost per month (USD)",
+    y = "Patient utility (0-1)",
+    caption = "Red crosses: base-case utility."
+  )
+```
+
+### Probability of being best across willingness to pay
+
+The patient's willingness to pay is itself uncertain. This curve (a cost-effectiveness
+acceptability curve [@vanhout1994; @fenwick2001]) repeats the comparison over a range of `wtp_eff` values. At each
+value it shows the probability that each drug has the highest net monetary benefit. The
+dotted line marks the patient's stated `wtp_eff`.
+
+The spread of the simulated inputs, and so the shape of these curves, is governed by two
+assumed settings from the Input parameters section:
+
+- **`n_prob`** (`r psa_settings$n_prob`) is the Beta effective sample size for every
+  probability (effectiveness and the three side-effect probabilities of each drug). Each
+  simulated probability has the base value as its mean; a larger `n_prob` keeps the draws
+  closer to it.
+- **`conc_w`** (`r psa_settings$conc_w`) is the Dirichlet concentration for the three
+  weights. Simulated weights always sum to 1 and have the patient's elicited weights as
+  their mean; a larger `conc_w` means the patient holds those weights more firmly, so the
+  draws stay closer to them.
+
+Neither is estimated from data. Larger values make the curves steeper and closer to 0% or
+100%, because the winning drug changes less from simulation to simulation; smaller values
+flatten them. The stated `wtp_eff` is held fixed within each simulation, but the price per
+unit of utility is recomputed from that simulation's effectiveness weight, so it still
+moves with `conc_w`.
+
+To separate the two sources, the curve is drawn once for each of the three runs from
+above: probabilities varied only (`n_prob` acts, weights fixed at the elicited values),
+weights varied only (`conc_w` acts, probabilities fixed at their base values), and both
+varied.
+
+```{r}
+#| message: false
+#| warning: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: plot-psa-ceac
+#| fig-width: 12
+#| fig-height: 4.5
+#| fig-alt: "Three panels, probabilities only, weights only, and both, each showing the probability that each drug is the best choice as willingness to pay per 10 percentage points of effectiveness increases. A dotted vertical line marks the patient's stated willingness to pay."
+
+# One acceptability curve per run, so each source of uncertainty can be seen separately.
+ceac <- imap_dfr(psa_runs, \(draws, scenario) {
+  map_dfr(wtp_eff_grid, \(v) {
+    win_shares(psa_best(draws, v), drug_order) |> mutate(wtp_eff = v)
+  }) |>
+    mutate(scenario = scenario)
+}) |>
+  mutate(
+    drug = factor(drug, levels = drug_order),
+    scenario = factor(scenario, levels = psa_scenarios$scenario)
+  )
+
+# Same drug colors as the net monetary benefit plot and the 3D surface (default hues
+# assigned in alphabetical order of drug name).
+drug_cols <- scales::hue_pal()(length(drug_order)) |> set_names(sort(drug_order))
+
+ggplot(ceac, aes(x = wtp_eff, y = prob, color = drug)) +
+  geom_line() +
+  scale_color_manual(values = drug_cols) +
+  geom_vline(xintercept = preferences$wtp_eff, linetype = "dotted") +
+  facet_wrap(vars(scenario)) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(
+    x = "Willingness to pay per 10 percentage points of effectiveness (USD per month)",
+    y = "Probability of being the best drug",
+    color = "Drug",
+    caption = "Dotted: the patient's stated willingness to pay."
+  )
+```
+
+Under the assumed `n_prob` and `conc_w`, the curves with probabilities varied are smoother and overlap more than those with weights varied, so probability uncertainty accounts for most of the uncertainty in which drug is best; this comparison depends on the two assumed settings and would change if either were set differently.
+
+## Summary
+
+I have shown how the apparatus of cost-effectiveness analysis as practiced by health care professionals working in managed health care systems such as those in the United Kingdom, Canada, and Germany [@nice2022; @cadth2017; @muhlbacher2017] can be adapted to patient-level care as it is provided in the United States. I have only presented a "toy model" with made-up data, but the methodology and code could be adapted to real-world situations.
+
+As I envision it, health care professionals could make practical use of this methodology by developing interactive applications that are customized to particular medical situations such as prescribing drugs or trading off various treatments such as chemotherapy versus a new immunotherapy. 
+
+## AI Disclosure
+
+The document was constructed using the RStudio IDE equipped with the Posit AI assistant. AI was prompted to write the final version of the R code. AI was also helpful in searching the relevant literature and writing test code that is not included with this document.
+
+## References
+
+::: {#refs}
+:::
+
