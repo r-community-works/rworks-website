@@ -1,0 +1,49 @@
+---
+title: "November 2026 Top 40 New CRAN Packages"
+author: "Joseph Rickert"
+date: 2026-12-31
+description: "NNNNN new ppackages were submitted to CRAN in November. Here are my Top 40 picks in seventeen categories: Agriculture, Control Charts, Decision Theory, Ecology, Epidemiology, Finance, Genomics, Machine Learning, Mathematics, Medical Statistics, Probability, Public Health, Statistics, Time Series, Utilities, and Visualization. The CRAN Top 40 is an attempt to sort through the massive amount of new packages submitted to CRAN every month and find forty, interesting packages that demonstrate the broad use of the R language, and appeal to a wide audience of potential users. If you take the time to scan through the post, I hope you will find something interesting and maybe even useful."
+image: ".png"
+image-alt: ""
+categories: "Top 40"
+editor: source
+format: html
+---
+
+![](.png){fig-alt=""}
+
+
+
+:::: {.columns}
+
+::: {.column width="45%"}
+
+### Agriculture
+
+
+
+:::
+
+::: {.column width="10%"}
+
+:::
+
+::: {.column width="45%"}
+
+
+### Medical Statistics
+
+### Visualization
+
+[vcdinteractive] v0.1.1: Enables interactive versions of the displays of the `vcd` and `vcdExtra` packages, rendered as `htmlwidgets`. Mosaic, association, sieve and doubledecker plots share one widget, in which variables can be reordered, added or removed and split directions changed on the fly, tiles report observed and expected counts on hover, several kinds of residuals can be used for shading.  The displays follow the strucplot framework of [Meyer, Zeileis and Hornik (2006)](doi:10.18637/jss.v017.i03). There are seven vignettes including: [Fitting discrete distributions](https://cran.r-project.org/web/packages/vcdinteractive/vignettes/discrete-distributions.html) and [Residuals for mosaic plots](https://cran.r-project.org/web/packages/vcdinteractive/vignettes/residuals.html)
+
+![](vcdinteractive.png){fig-alt="Example of interactive mosaic plot"}
+
+END
+
+
+:::
+
+
+::::
+
