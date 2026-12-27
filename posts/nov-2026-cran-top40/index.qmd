@@ -20,12 +20,24 @@ format: html
 
 ### Agriculture
 
+### Bioinformatics
+
+[r2sbml](https://cran.r-project.org/package=r2sbml) v0.3.0: Reads models in the Systems Biology Markup Language (`SBML'` ([Hucka et al. (2003)](doi:10.1093/bioinformatics/btg015)) through the bundled `libSBML` library ([Bornstein et al. (2008)](doi:10.1093/bioinformatics/btn051). Lists a model's species, parameters, compartments, reactions, rules, events and function definitions, and converts the model into ready-to-run simulation code for `deSolve`, `mrgsolve`, `rxode2`, `MATLAB`, `Julia` or `ubiquity`. Parameter values, compartment sizes and species initial values can be edited, and the model written back to an `SBML` file. There are three vignettes including [Getting started](https://cran.r-project.org/web/packages/r2sbml/vignettes/v01-r2sbml.html) and [Editing a Model](https://cran.r-project.org/web/packages/r2sbml/vignettes/v02-editing.html).
+
+
 
 ### Ecology
 
 [RSYC](https://cran.r-project.org/package=RSYC) v0.2.0: Provides published remote sensing-based yield curves for aboveground biomass and total volume across Canada, as described in [Tompalski et al. (2024)](doi:10.1016/j.foreco.2024.121894) and [Tompalski et al. (2025)](doi:10.1093/forestry/cpaf067). Models are available for 150 km tiles and four levels of Canada's ecological land classification. Functions help users find curves by species and area, estimate yield at a given stand age, calibrate curves to local observations, and build spatial yield-curve datasets.
 
 ![](RSYC.png){fig-alt="Biomass yield curves for Canada"}
+
+### Epidemiology
+
+[EpiExposure](https://cran.r-project.org/package=EpiExposure) v0.1.0: Supports modeling and interpretation of environmental exposure-lag-response relationships in plant disease epidemiology using distributed lag non-linear models. Provides functions for defining complete exposure profiles, evaluating model identifiability, summarizing lag-specific and period-specific effects, performing sensitivity analyses, simulating environmental exposure scenarios, predicting plant disease outcomes, quantifying yield and economic losses, and evaluating individual and ensemble models.  Builds on the framework implemented in the `dlnm` package and described by [Gasparrini (2011)](doi:10.18637/jss.v043.i08). There are seven vignettes including [Get started](https://cran.r-project.org/web/packages/EpiExposure/vignettes/pkgdown.html) and [Understanding Effects](https://cran.r-project.org/web/packages/EpiExposure/vignettes/understanding-effects.html).
+
+![](EpiExposure.png){fig-alt="Plots of mean temperature vs lag"}
+
 
 ### Genomics
 
@@ -54,7 +66,22 @@ format: html
 ::: {.column width="45%"}
 
 
+
+
 ### Medical Statistics
+
+
+### Statistics
+
+[F2Adonis2](https://cran.r-project.org/package=F2Adonis2) v0.1.1: Implements the F2 statistic of [Anderson et al. (2017)](doi:10.1111/anzs.12176) for permutational multivariate analysis of variance on dissimilarity matrices. The F2 statistic uses group-specific dispersion estimates, so group centroids can be compared when dispersions differ and group sizes are unequal. P-values are obtained by permutation, bootstrap, or bias-adjusted bootstrap. See the vignettes [Introduction](https://cran.r-project.org/web/packages/F2Adonis2/vignettes/Introduction_to_F2Adonis2.html) and [PKD_Subsample_Study](https://cran.r-project.org/web/packages/F2Adonis2/vignettes/PKD_Subsample_Study.html).
+
+![](F2Adonis2.png){fig-alt="Plot of multivariate dispersions"}
+
+
+
+[glmfsa](https://cran.r-project.org/package=glmfsa) v1.0.1: Fits sparse generalized linear models under an exact cardinality constraint using Feature Selection with Annealing (FSA), the method of [Barbu et al. (2017)](doi:10.1109/TPAMI.2016.2544315). Rather than inducing sparsity through an L1 (lasso-type) penalty, FSA alternates a gradient step on the loss with a step that removes the lowest-magnitude coefficients according to an annealing schedule, so the user specifies the number of variables directly and the surviving coefficients carry no shrinkage bias. The working design matrix physically shrinks as iterations proceed, which makes the cost of a fit fall over time and the method well suited to problems with very many features. Gaussian, binomial, Poisson, multinomial, multi-response Gaussian and Cox proportional hazards families are supported, with robust Lorenz and smoothed support vector machine (SVM) losses available for classification with noisy labels. Dense and sparse design matrices are both handled, and the interface mirrors that of the `glmnet` package. See the vignettes [Getting Started](https://cran.r-project.org/web/packages/glmfsa/vignettes/glmfsa-intro.html) and [glmfsa and glmnet](https://cran.r-project.org/web/packages/glmfsa/vignettes/glmfsa-vs-glmnet.html).
+
+![](glmfsa.png){fig-alt="Performance over iterations"}
 
 ### Visualization
 
