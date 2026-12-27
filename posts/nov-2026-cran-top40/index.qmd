@@ -21,7 +21,30 @@ format: html
 ### Agriculture
 
 
+### Ecology
 
+[RSYC](https://cran.r-project.org/package=RSYC) v0.2.0: Provides published remote sensing-based yield curves for aboveground biomass and total volume across Canada, as described in [Tompalski et al. (2024)](doi:10.1016/j.foreco.2024.121894) and [Tompalski et al. (2025)](doi:10.1093/forestry/cpaf067). Models are available for 150 km tiles and four levels of Canada's ecological land classification. Functions help users find curves by species and area, estimate yield at a given stand age, calibrate curves to local observations, and build spatial yield-curve datasets.
+
+![](RSYC.png){fig-alt="Biomass yield curves for Canada"}
+
+### Genomics
+
+[WSSmod](https://cran.r-project.org/package=WSSmod) v0.1.0: Computes Weighted Sum Score (WSS) module-level summaries from proteomic data. Protein-level values are sign-aligned to their association with core biomarkers and combined within 'STRING' network modules, weighted by network connectivity and association strength. Bundled reference modules and a fitted 'joinet' model also allow all module scores to be predicted from age, sex and a small panel of plasma biomarkers, without measuring the full proteomic panel. The method is described in [Butler et al. (2026)](doi:10.64898/2026.08.14.26360394). There are three vignettes including [Calculating Weighted Sum Scores](https://cran.r-project.org/web/packages/WSSmod/vignettes/calculating-wss.html) and [Predicting Weighted Sum Scores from plasma biomarkers
+](https://cran.r-project.org/web/packages/WSSmod/vignettes/predicting-wss.html).
+
+![](WSSmod.png){fig-alt="Boxplots of predicted scores"}
+
+### Mathematics
+
+[theaitetos](https://cran.r-project.org/package=theaitetos) v0.1.1: Establishes a deterministic geometric extension framework honoring the ancient mathematical foundations of Theaetetus of Athens (400 BC). Incorporates the stereometric proofs on the regular octahedron later recorded in Plato (ca. 369 BC) "Theaetetus"  and Euclid (ca. 300 BC). To achieve operational utility, the architecture delivers a high-level computational core engine that abstracts complex 3D-to-2D vector projections and scalar wave superpositions, eliminating low-level reprogramming. It integrates a standardized visualization layer built upon `ggplot2` to render high-resolution continuous scalar fields and provides a runtime-configurable selection interface across multiple physical and biological dimensions. Operates under the modern paradigm of a hypothetical holographic universe by referencing the foundational concepts of [Hooft (1993)](doi:10.48550/arXiv.gr-qc/9310026) and [Susskind (1995)](doi:10.1063/1.531249) to project Euclidean invariants onto a lower-dimensional boundary plane. See the vignettes [KataLog: Crystal & Capsid Symmetries](https://cran.r-project.org/web/packages/theaitetos/vignettes/KataLog_CapsidCrystal.html) and [The ‘theaitetos’ Framework](https://cran.r-project.org/web/packages/theaitetos/vignettes/theaitetos.html).
+
+![](theaitetos.png){fig-alt="Image of comparative scalar field analysis"}
+
+### Medical Applications
+
+[rplatypus](https://cran.r-project.org/package=rplatypus) v0.3.1: Provides emantic segmentation and object detection for medical images, from a folder of pictures to a trained model and a figure, in a handful of lines or one configuration file. Architectures, losses and training run on `PyTorch` through `pyplatypus`, a `Python` package which is installed and isolated automatically; nothing has to be set up by hand. R keeps the parts that make an analysis fast - reading and combining masks, drawing boxes, plotting, comparing models. There are eight vignettes including [Finding blood cells with YOLOv3](https://cran.r-project.org/web/packages/rplatypus/vignettes/blood-cells.html) and [Retinal vessels](https://cran.r-project.org/web/packages/rplatypus/vignettes/retinal-vessels.html).
+
+![](rplatypus.jpeg){fig-alt="Image of blood cells with prediciton boxes"}
 :::
 
 ::: {.column width="10%"}
@@ -35,7 +58,12 @@ format: html
 
 ### Visualization
 
-[vcdinteractive] v0.1.1: Enables interactive versions of the displays of the `vcd` and `vcdExtra` packages, rendered as `htmlwidgets`. Mosaic, association, sieve and doubledecker plots share one widget, in which variables can be reordered, added or removed and split directions changed on the fly, tiles report observed and expected counts on hover, several kinds of residuals can be used for shading.  The displays follow the strucplot framework of [Meyer, Zeileis and Hornik (2006)](doi:10.18637/jss.v017.i03). There are seven vignettes including: [Fitting discrete distributions](https://cran.r-project.org/web/packages/vcdinteractive/vignettes/discrete-distributions.html) and [Residuals for mosaic plots](https://cran.r-project.org/web/packages/vcdinteractive/vignettes/residuals.html)
+[ggindex](https://cran.r-project.org/package=ggindex) v0.1.1: Provides  `ggplot2` geom that highlights selected observations of a plot, such as points of a scatter plot, events on a line chart or features on a map, with numbered markers and lists their descriptions in a legend keyed by the same numbers, as on an annotated map. There are four vignettes including [Get started](https://cran.r-project.org/web/packages/ggindex/vignettes/ggindex.html) and [Number Markers](https://cran.r-project.org/web/packages/ggindex/vignettes/ggindex.html).
+
+![](ggindex.png){fig-alt="Plot of distribution wiht marked points"}
+
+
+[vcdinteractive](https://cran.r-project.org/package=vcdinteractive) v0.1.1: Enables interactive versions of the displays of the `vcd` and `vcdExtra` packages, rendered as `htmlwidgets`. Mosaic, association, sieve and doubledecker plots share one widget, in which variables can be reordered, added or removed and split directions changed on the fly, tiles report observed and expected counts on hover, several kinds of residuals can be used for shading.  The displays follow the strucplot framework of [Meyer, Zeileis and Hornik (2006)](doi:10.18637/jss.v017.i03). There are seven vignettes including: [Fitting discrete distributions](https://cran.r-project.org/web/packages/vcdinteractive/vignettes/discrete-distributions.html) and [Residuals for mosaic plots](https://cran.r-project.org/web/packages/vcdinteractive/vignettes/residuals.html)
 
 ![](vcdinteractive.png){fig-alt="Example of interactive mosaic plot"}
 
