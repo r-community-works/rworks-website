@@ -24,6 +24,10 @@ format: html
 
 ![](cumba.png){fig-alt="Regression plog showing Brix validation"}
 
+[tRowel](https://cran.r-project.org/package=tRowel) v0.1.0: Provides functions to help geoarchaeologists, paleoenvironmental scientists, and geoscientists create clear, publication-ready figures of soil data without the need for additional licensed software. Functions allow users to cluster and visualize across multiple soil profiles, allowing geoarchaeologists to recognize and compare geomorphological and paleoenvironmental trends across entire landscapes. See the [vignette](https://cran.r-project.org/web/packages/tRowel/vignettes/tRowel_Vignette.html).
+
+![](tRowel.png){fig-alt="Example of a brriedBar plot"}
+
 ### Bioinformatics
 
 [r2sbml](https://cran.r-project.org/package=r2sbml) v0.3.0: Reads models in the Systems Biology Markup Language (`SBML'` ([Hucka et al. (2003)](doi:10.1093/bioinformatics/btg015)) through the bundled `libSBML` library ([Bornstein et al. (2008)](doi:10.1093/bioinformatics/btn051). Lists a model's species, parameters, compartments, reactions, rules, events and function definitions, and converts the model into ready-to-run simulation code for `deSolve`, `mrgsolve`, `rxode2`, `MATLAB`, `Julia` or `ubiquity`. Parameter values, compartment sizes and species initial values can be edited, and the model written back to an `SBML` file. There are three vignettes including [Getting started](https://cran.r-project.org/web/packages/r2sbml/vignettes/v01-r2sbml.html) and [Editing a Model](https://cran.r-project.org/web/packages/r2sbml/vignettes/v02-editing.html).
@@ -31,6 +35,10 @@ format: html
 ### Causal Analysis
 
 [causalMed](https://cran.r-project.org/package=causalMed) v0.1.4: Causal mediation analysis for longitudinal data with time-varying exposures, mediators and confounders, covering both interventional [(Lin et al. (2017)](doi:10.1002/sim.7426) and natural [Zheng and van der Laan (2017)](doi:10.1515/jci-2016-0006) direct and indirect effects. Estimation uses the parametric g-formula [Robins (1986)](doi:10.1016/0270-0255(86)90088-6), which is also exposed directly so that counterfactual means or risks can be estimated under static, dynamic or time-varying hypothetical interventions. There are four vignettes including [Getting Started](https://cran.r-project.org/web/packages/causalMed/vignettes/causalMed-01-overview.html) and [Causal Mediation](https://cran.r-project.org/web/packages/causalMed/vignettes/causalMed-02-mediation.html).
+
+
+
+
 
 ### Climate Studies
 
@@ -182,6 +190,11 @@ format: html
 
 
 ![](msarima.png){fig-alt="ACF lag plot showing multiple overalpping seasonal cycles"}
+
+[stlpro](https://cran.r-project.org/package=stlpro) v0.1.0: Implements a Seasonal-Trend decomposition procedure based on LOESS (STL, developed by [Cleveland, Cleveland, McRae, and Terpenning (1990)](https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/stl-a-seasonal-trend-decomposition-procedure-based-on-loess.pdf) in `R` and `C++`. The package supports missing values, fractional seasonal periods, multiplicative decompositions, and cross-validation based selection of the seasonal smoothing window. See the [vignette](https://cran.r-project.org/web/packages/stlpro/vignettes/stlpro.html).
+
+[![](stlpro.png){fig-alt="Plots showing time series composition"}]
+
 
 ### Utilities
 
