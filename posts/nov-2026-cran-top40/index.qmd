@@ -2,8 +2,8 @@
 title: "November 2026 Top 40 New CRAN Packages"
 author: "Joseph Rickert"
 date: 2026-12-30
-description: "Three hundred and twelve new packages were submitted to CRAN in November. Here are my Top 40 picks in twenty-four categories: Agriculture, Archaeology, Bioinformatics, Causal Analysis, Climate Studies, Data, Ecology, Epidemiology, Genomics, Insurance, Machine Learning, Maps, Marketing, Mathematics, Medical Applications, Pharma, Probability, Random Graphs, Statistics, Surveys, Time Series, Utilities, and Visualization. The packages comprising the CRAN Top 40 are selected from the massive number of new packages submitted to CRAN each month based on my assessment that they are well-documented, demonstrate the versitility of the R language to contribute to multiple areas of application, and are likely to appeal to a broad range of users."
-image: "theaitetos..png"
+description: "Three hundred and twelve new packages were submitted to CRAN in November. Here are my Top 40 picks in twenty-four categories: Agriculture, Archaeology, Bioinformatics, Causal Analysis, Climate Studies, Data, Ecology, Epidemiology, Genomics, Insurance, Machine Learning, Maps, Marketing, Mathematics, Medical Applications, Pharma, Probability, Random Graphs, Statistics, Surveys, Time Series, Utilities, and Visualization. The packages comprising the CRAN Top 40 are selected from the massive number of new packages submitted to CRAN each month based on my assessment that they are well-documented, demonstrate the versitility of the R language to contribute to multiple application areas, and are likely to appeal to a broad range of users."
+image: "theaitetos.png"
 image-alt: "Image of a scalar field analysis"
 categories: "Top 40"
 editor: source
