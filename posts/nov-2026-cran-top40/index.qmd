@@ -2,15 +2,15 @@
 title: "November 2026 Top 40 New CRAN Packages"
 author: "Joseph Rickert"
 date: 2026-12-31
-description: "NNNNN new ppackages were submitted to CRAN in November. Here are my Top 40 picks in seventeen categories: Agriculture, Control Charts, Decision Theory, Ecology, Epidemiology, Finance, Genomics, Machine Learning, Mathematics, Medical Statistics, Probability, Public Health, Statistics, Time Series, Utilities, and Visualization. The CRAN Top 40 is an attempt to sort through the massive amount of new packages submitted to CRAN every month and find forty, interesting packages that demonstrate the broad use of the R language, and appeal to a wide audience of potential users. If you take the time to scan through the post, I hope you will find something interesting and maybe even useful."
-image: ".png"
-image-alt: ""
+description: "Three hundred and twelve new packages were submitted to CRAN in November. Here are my Top 40 picks in twenty three categories: Agriculture, Bioinformatics, Causal Analysis, Climate Studies, Data, Ecology, Epidemiology, Genomics, Insurance, Machine Learning, Maps, Marketing, Mathematics, Medical Applications, Pharma, Probability, Random Graphs, Statistics, Surveys, Time Series, Utilities, and Visualization. The packages comprising the CRAN Top 40 are selected from the massive number of new packages submitted to CRAN each month based on my opinion that they are well-documented, demonstrate the versitility of the R language to contribute to multiple areas of application, and are likely to appeal to a broad range of users."
+image: "theaitetos..png"
+image-alt: "Image of a scalar field analysis"
 categories: "Top 40"
 editor: source
 format: html
 ---
 
-![](.png){fig-alt=""}
+
 
 
 
@@ -89,6 +89,9 @@ format: html
 
 [baggingReserve](https://cran.r-project.org/package=baggingReserve) v0.2.0: Implements functions for individual claim-level loss reserving in non-life insurance, and the means to check claim-level reserves against the payments. A data contract turns a table of claims and a table of payment transactions into a claim-by-development-year panel at a valuation date; a recursion engine completes the payment history of every reported claim one development year ahead. Payments for incurred-but-not-reported claims are added from chain-ladder claim counts and the average predicted payment per development year; and back-tests score a prediction and a reference method against realised payments by calendar year and component. The default estimator is the method of [Janoušek and Pešta (2025)](doi:10.1007/s00362-025-01715-9). See the vignettes [A short tour](https://cran.r-project.org/web/packages/baggingReserve/vignettes/baggingReserve.pdf) and [Bagging reserve](https://cran.r-project.org/web/packages/baggingReserve/vignettes/baggingReserve-jss.pdf).
 
+[capnet](https://cran.r-project.org/package=capnet) v0.4.1: Implements contribution-capped regularization to directly bound per-feature contributions in predictive models. Includes quasi-Newton optimization for unbounded fits and projected proximal gradient for finite coefficient bounds, as well as cross-validation, walk-forward fitting and prediction, and plotting utilities. References: [Andrew and Gao (2007)](doi:10.1145/1273496.1273501, [Friedman et al. (2010)](doi:10.18637/jss.v033.i01), and [James et al. (2020)](doi:10.1080/01621459.2019.1609970). See the [vignette](https://cran.r-project.org/web/packages/capnet/vignettes/capnet_guide.html).
+
+![](capnet.png){fig-alt="Visualization of coefficient redistribution"}
 
 ### Machine Learning
 
@@ -100,13 +103,29 @@ format: html
 
 ![](bigcurve.png){fig-alt="Mercator projection with tessellations marked"}
 
+### Marketing
+
+[mediaPlanR](https://cran.r-project.org/package=mediaPlanR) v2.0.0: Provides reach and exposure distribution models for media planning. Functions exact these distributions under random duplication. Models include the Beta-Binomial accumulation model and its multi-vehicle version of [Metheringham (1964)](doi:10.1080/00218499.1964.12519751), the ad hoc duplication and accumulation formulas of [Agostini (1961)](doi:10.1080/00218499.1961.12519620) and [Hofmans (1966)](doi:10.1177/002224376600300307), and the multivariate exposure distribution models of [Danaher (1991)](doi:10.1177/002224379102800311), [Leckenby and Rice (1986)](doi:10.1080/00913367.1986.10673014) and other models. Also included are an explicitly scoped Negative-Binomial count approximation, the fitting of the Beta-Binomial model to an observed reach, and the evaluation of predicted exposure distributions against observed ones. See the [vignette](https://cran.r-project.org/web/packages/mediaPlanR/vignettes/mediaPlanR-intro.html).
+
+
 ### Mathematics
+
+[largecardinals](https://cran.r-project.org/package=largecardinals) v0.1.0: Provides native symbolic descriptions of large cardinals, typed formulas, explicit theory contexts, curated mathematical implications and bounded exact finite models. Optional graph exports retain relation kinds, hypotheses and evidence. Symbolic descriptions do not assert existence, and catalogue premises are distinguished from checked derivation steps. See the [vignette](https://cran.r-project.org/web/packages/largecardinals/vignettes/semantics.html).
 
 [theaitetos](https://cran.r-project.org/package=theaitetos) v0.1.1: Establishes a deterministic geometric extension framework honoring the ancient mathematical foundations of Theaetetus of Athens (400 BC). Incorporates the stereometric proofs on the regular octahedron later recorded in Plato (ca. 369 BC) "Theaetetus"  and Euclid (ca. 300 BC). To achieve operational utility, the architecture delivers a high-level computational core engine that abstracts complex 3D-to-2D vector projections and scalar wave superpositions, eliminating low-level reprogramming. It integrates a standardized visualization layer built upon `ggplot2` to render high-resolution continuous scalar fields and provides a runtime-configurable selection interface across multiple physical and biological dimensions. Operates under the modern paradigm of a hypothetical holographic universe by referencing the foundational concepts of [Hooft (1993)](doi:10.48550/arXiv.gr-qc/9310026) and [Susskind (1995)](doi:10.1063/1.531249) to project Euclidean invariants onto a lower-dimensional boundary plane. See the vignettes [KataLog: Crystal & Capsid Symmetries](https://cran.r-project.org/web/packages/theaitetos/vignettes/KataLog_CapsidCrystal.html) and [The ‘theaitetos’ Framework](https://cran.r-project.org/web/packages/theaitetos/vignettes/theaitetos.html).
 
 ![](theaitetos.png){fig-alt="Image of comparative scalar field analysis"}
 
 ### Medical Applications
+
+[dicomtk](https://cran.r-project.org/package=dicomtk) v0.1.0: Implements an interface to the [DICOM Toolkit](https://dicom.offis.de/en/), providing native R bindings for reading, writing, modifying, and visualizing Digital Imaging and Communications in Medicine, [DICOM](https://www.dicomstandard.org/) files. Features include `tidyverse`-compliant data structures, `ggplot2`-based image visualization, interactive `Shiny` viewers, `PACS` networking, structured report handling, deidentification, and integration with local and cloud-based large language models via `Ollama` and `OpenAI`-compatible APIs for AI-assisted medical image analysis. There are five vignettes including [Getting Started](https://cran.r-project.org/web/packages/dicomtk/vignettes/getting-started.html) and [DiCOM Image Visualization](https://cran.r-project.org/web/packages/dicomtk/vignettes/image-visualization.html).
+
+![](dicomtk.png){fig-alt="Image with maximum intensity projection maps"}
+
+
+[dsFedAteClient](https://cran.r-project.org/package=dsFedAteClient) v0.1.3: Provides functions to orchestrate the federated estimation of the average treatment effect across multiple independent randomised controlled trials, each held on a separate data server. Implements in a federated way the g-formula estimator from Khellaf, [Bellet and Josse (2025)](doi:10.48550/arXiv.2410.16870), including variance estimation and optional adjustment for study-specific intercept shifts.
+
+See the [vignette](https://cran.r-project.org/web/packages/dsFedAteClient/vignettes/federated_rct.html).
 
 [emplikDTA](https://cran.r-project.org/package=emplikDTA) v0.1.0: Estimates diagnostic accuracy for continuous markers in two or three independent ordered groups. Provides empirical receiver operating characteristic (ROC) curves and surfaces, empirical likelihood inference for the area under the curve and the volume under the surface, and kernel-based selection of diagnostic thresholds. Three-class empirical likelihood methods are described in [To, Adimari, and Chiogna (2024)](doi:10.1177/09622802241238998). There ar nine vignettes including [Three-class ROC analysis](https://cran.r-project.org/web/packages/emplikDTA/vignettes/example_ADNeuro.html) and [Guide to the auc function](https://cran.r-project.org/web/packages/emplikDTA/vignettes/example_auc.html).
 
@@ -115,6 +134,15 @@ format: html
 [gst](https://cran.r-project.org/package=gst) v0.4.0: Design and evaluate global statistical tests (GST) that combine several endpoints into one test, including O'Brien's ordinary and generalized least squares tests [O'Brien (1984)](doi:10.2307/2531158), power and sample size calculations, and an O'Brien-based truncated closed testing procedure [Luo et al. (2025)](doi:10.1002/pst.70010). Two `shiny` applications support interactive power calculation and the creation of forest plots for multiple endpoints from summary statistics. There are four vignettes including [GST Power App](https://cran.r-project.org/web/packages/gst/vignettes/gst_power_app.html) and [O’Brien’s Test](https://cran.r-project.org/web/packages/gst/vignettes/obrien.html).
 
 ![](gst.png){fig-alt="Forest Plot"}
+:::
+
+::: {.column width="10%"}
+
+:::
+
+::: {.column width="45%"}
+
+### Medical Applications Continued
 
 [menstrualcycleR](https://cran.r-project.org/package=menstrualcycleR) v1.1.2: Implements Phase-Aligned Cycle Time Scaling (PACTS) for menstrual cycle data, placing observations from cycles of differing length onto a common continuous timeline that accounts for variability in ovulation timing. Provides cycle time variables anchored on either menses onset or ovulation, summaries of how ovulation was determined in each cycle, and plotting functions for cycle-aligned outcomes. Methods are described in [Nagpal et al. (2025)](doi:10.1016/j.psyneuen.2025.107584). See the vignettes [Getting Started](https://cran.r-project.org/web/packages/menstrualcycleR/vignettes/menstrualcycleR-overview.html) and [Preparing Your Data](https://cran.r-project.org/web/packages/menstrualcycleR/vignettes/preparing-your-data.html).
 
@@ -127,18 +155,9 @@ format: html
 [rplatypus](https://cran.r-project.org/package=rplatypus) v0.3.1: Provides emantic segmentation and object detection for medical images, from a folder of pictures to a trained model and a figure, in a handful of lines or one configuration file. Architectures, losses and training run on `PyTorch` through `pyplatypus`, a `Python` package which is installed and isolated automatically; nothing has to be set up by hand. R keeps the parts that make an analysis fast - reading and combining masks, drawing boxes, plotting, comparing models. There are eight vignettes including [Finding blood cells with YOLOv3](https://cran.r-project.org/web/packages/rplatypus/vignettes/blood-cells.html) and [Retinal vessels](https://cran.r-project.org/web/packages/rplatypus/vignettes/retinal-vessels.html).
 
 ![](rplatypus.jpeg){fig-alt="Image of blood cells with prediciton boxes"}
-:::
-
-::: {.column width="10%"}
-
-:::
-
-::: {.column width="45%"}
 
 
 
-
-### Medical Statistics
 
 ### Pharma
 
@@ -146,11 +165,23 @@ format: html
 
 
 ![](MVPapp.png){fig-alt="Correlation Plots"}
+
+
+### Probability
+
+[UnitTrans](https://cran.r-project.org/package=UnitTrans) v0.2.0: Builds new probability distributions on (0,1) by applying a monotone transformation (rational, exponential, logit, 'tanh', probit, complementary log-log) to a baseline random variable Y with any available d/p/q/r functions. Provides density, distribution, quantile and random generation functions, maximum likelihood fitting with information criteria, profile-likelihood and bootstrap confidence intervals, automatic model search over baseline/transformation pairs, goodness-of-fit tests with parametric bootstrap, moments, hazard and simulation studies. See the [vignette](https://cran.r-project.org/web/packages/UnitTrans/vignettes/workflow.html).
+
+
+[wsgnstat](https://cran.r-project.org/package=wsgnstat) v0.1.2: Implements he two-piece exponential power distribution on the line ([Fernández and Steel (1998)](doi:10.1080/01621459.1998.10474117) and its wrapped version on the circle ([Ehlers (2015)](doi:10.1080/01966324.2014.969460). Given the mixing variable, the variable is uniform on an interval that contains the location. Function include density, distribution and quantile functions, random generation from the mixture, and the characteristic function and trigonometric moments for every shape parameter. The wrapped density adds an Euler-Maclaurin tail to the image sum, so small shapes are covered. A pure `C` back-end does the numerics. See the [vignette](https://cran.r-project.org/web/packages/wsgnstat/vignettes/wsgnstat.html).
+
+![](wsgnstat.png){fig-alt="Density Plots"}
+
 ### Random Graphs
 
 [Bstergm](https://cran.r-project.org/package=Bstergm) v0.1.0: Bayesian inference for separable temporal exponential random graph models (STERGMs) of dynamic binary networks and for the separable two-layer STERGMs of dynamic signed networks. Each transition is decomposed into the formation and persistence of ties (and, for signed networks, of their signs); the resulting doubly-intractable posteriors are sampled with approximate exchange algorithms based on adaptive Metropolis-Hastings or adaptive direction sampling. See the [vignette](https://cran.r-project.org/web/packages/Bstergm/vignettes/Bstergm.html).
 
 ![](Bstergm.png){fig-alt="Examples of seperable random graphs"}
+
 
 ### Statistics
 
@@ -183,6 +214,9 @@ format: html
 
 ![](ezrsurvey.png){fig-alt="Plot comparing two events"}
 
+[FactorialSurvey](https://cran.r-project.org/package=FactorialSurvey) v0.4.0: Provides an integrated workflow for factorial survey experiments. Functions construct D-efficient sets of vignettes from a factorial structure and reports their D  and A efficiency following [Kuhfeld, Tobias and Garratt (1994)](doi:10.1177/002224379403100408), allocate them to blocks and to respondents in carryover-balanced orders, render them as prose, write them out for survey platforms, simulate responses to evaluate statistical power, estimate beta regression models for bounded ratings and logit models for yes/no responses, and derive predictions, average marginal effects, marginal willingness to pay and expected willingness to pay for complete policy scenarios. See [Hanemann (1989)](doi:10.2307/1242685), and [Tanaka et al. (2027)](doi:10.1016/j.tra.2026.105293) for background and the [vignette]() to get started.
+
+![](FactorialSurvey.png){fig-alt="Plot of willingness to pay"}
 
 ### Time Series
 
@@ -213,7 +247,7 @@ format: html
 
 ![](vcdinteractive.png){fig-alt="Example of interactive mosaic plot"}
 
-END
+
 
 
 :::
