@@ -1,0 +1,260 @@
+---
+title: "November 2026 Top 40 New CRAN Packages"
+author: "Joseph Rickert"
+date: 2026-12-30
+description: "Three hundred and twelve new packages were submitted to CRAN in November. Here are my Top 40 picks in twenty-four categories: Agriculture, Archaeology, Bioinformatics, Causal Analysis, Climate Studies, Data, Ecology, Epidemiology, Genomics, Insurance, Machine Learning, Maps, Marketing, Mathematics, Medical Applications, Pharma, Probability, Random Graphs, Statistics, Surveys, Time Series, Utilities, and Visualization. The packages comprising the CRAN Top 40 are selected from the massive number of new packages submitted to CRAN each month based on my assessment that they are well-documented, demonstrate the versitility of the R language to contribute to multiple application areas, and are likely to appeal to a broad range of users."
+image: "thumbnail.png"
+image-alt: "Radiology Image"
+categories: "Top 40"
+editor: source
+format: 
+ html:
+   link-external-newwindow: true
+
+---
+
+
+
+
+
+:::: {.columns}
+
+::: {.column width="45%"}
+
+### Agriculture
+
+[cumba](https://cran.r-project.org/package=cumba) v0.1.0: Implements a carbon use model for yield and [Brix](https://ohioline.osu.edu/factsheet/HYG-1651) assessment in processing tomatoes. A daily time-step crop model simulates thermal time, phenology, root growth, a three-layer soil-water balance, carbon accumulation modulated by heat, cold and water stress, and predicts fresh-fruit yield and Brix at harvest. [See Yan and Hunt (1999)](https://academic.oup.com/aob/article-abstract/84/5/607/2588090?redirectedFrom=fulltext&login=false) and [Zhao et al. (2019)](https://www.sciencedirect.com/science/article/abs/pii/S1161030118304234?via%3Dihub) for background. There are four vignettes including [Getting started](https://cran.r-project.org/web/packages/cumba/vignettes/cumba-getting-started.html) and [Run an Experiment](https://cran.r-project.org/web/packages/cumba/vignettes/cumba-experiment.html).
+
+![](cumba.png){fig-alt="Regression plog showing Brix validation"}
+
+### Archaeology
+
+[tRowel](https://cran.r-project.org/package=tRowel) v0.1.0: Provides functions to help geoarchaeologists, paleoenvironmental scientists, and geoscientists create clear, publication-ready figures of soil data without the need for additional licensed software. Functions allow users to cluster and visualize across multiple soil profiles, allowing geoarchaeologists to recognize and compare geomorphological and paleoenvironmental trends across entire landscapes. See the [vignette](https://cran.r-project.org/web/packages/tRowel/vignettes/tRowel_Vignette.html).
+
+![](tRowel.png){fig-alt="Example of a brriedBar plot"}
+
+### Bioinformatics
+
+[r2sbml](https://cran.r-project.org/package=r2sbml) v0.3.0: Reads models in the Systems Biology Markup Language (`SBML'` ([Hucka et al. (2003)](https://academic.oup.com/bioinformatics/article/19/4/524/218599?login=false)) through the bundled `libSBML` library ([Bornstein et al. (2008)](https://academic.oup.com/bioinformatics/article/24/6/880/194657?login=false). Lists a model's species, parameters, compartments, reactions, rules, events and function definitions, and converts the model into ready-to-run simulation code for `deSolve`, `mrgsolve`, `rxode2`, `MATLAB`, `Julia` or `ubiquity`. Parameter values, compartment sizes and species initial values can be edited, and the model written back to an `SBML` file. There are three vignettes including [Getting started](https://cran.r-project.org/web/packages/r2sbml/vignettes/v01-r2sbml.html) and [Editing a Model](https://cran.r-project.org/web/packages/r2sbml/vignettes/v02-editing.html).
+
+### Causal Analysis
+
+[causalMed](https://cran.r-project.org/package=causalMed) v0.1.4: Provides tools for causal mediation analysis for longitudinal data with time-varying exposures, mediators and confounders, covering both interventional [(Lin et al. (2017)](https://onlinelibrary.wiley.com/doi/10.1002/sim.7426) and natural ([Zheng and van der Laan (2017)](https://www.degruyterbrill.com/document/doi/10.1515/jci-2016-0006/html)) direct and indirect effects. Estimation uses the parametric g-formula ([Robins (1986)](https://www.sciencedirect.com/science/article/pii/0270025586900886?via%3Dihub) which is also exposed directly so that counterfactual means or risks can be estimated under static, dynamic, or time-varying hypothetical interventions. There are four vignettes including [Getting Started](https://cran.r-project.org/web/packages/causalMed/vignettes/causalMed-01-overview.html) and [Causal Mediation](https://cran.r-project.org/web/packages/causalMed/vignettes/causalMed-02-mediation.html).
+
+
+
+
+
+### Climate Studies
+
+[BayGMST](https://cran.r-project.org/package=BayGMST) v0.1.0: Fits a Bayesian hierarchical AR(1)-driven state-space model relating annual global mean surface temperature to a reduced paleoclimate proxy, instrumental temperature observations, and radiative forcings (greenhouse gases, volcanic aerosols, and solar irradiance). Unobserved pre-instrumental temperatures are estimated jointly with the model parameters using `Stan`. Includes tools to reduce a multi-proxy network to a single representative proxy series, estimate the parameters in the reconstruction model, run k-fold cross-validation, provide uncertainty quantification on the reconstructed temperatures, and visualize reconstructions and posterior draws. The model and methods follow [Barboza et al. (2014)](https://projecteuclid.org/journals/annals-of-applied-statistics/volume-8/issue-4/Reconstructing-past-temperatures-from-natural-proxies-and-estimated-climate-forcings/10.1214/14-AOAS785.full), [Barboza et al. (2019)](https://link.springer.com/article/10.1007/s13253-019-00372-4), and [Wang (2020)](https://d.lib.msu.edu/etd/48690). See the vignettes [Introduction](https://cran.r-project.org/web/packages/BayGMST/vignettes/baygmst-intro.html) and [Statistical Model](https://cran.r-project.org/web/packages/BayGMST/vignettes/baygmst-model.html).
+
+![](BayGMST.png){fig-alt="Plot of GMST reconstruction"}
+
+
+![](bodycon.png){fig-alt="Plot weight vs body size"}
+
+### Data
+
+[streetlamp](https://cran.r-project.org/package=streetlamp) v0.2.0: Builds an area-by-month panel of recorded crime in England and Wales from the [data.police.uk](https://data.police.uk/data/archive/) bulk archive, attaches stop and search intensity as a treatment variable, and provides a panel-econometrics toolkit for evaluating policing interventions: two-way fixed effects, event studies, difference-in-differences with staggered adoption, synthetic control, spatial spillover and displacement models, and stop-crime elasticizes by offence type. Area boundaries are read from the Office for National Statistics [Open Geography Portal](https://geoportal.statistics.gov.uk/), Census 2021 population from the [Nomis API](https://www.nomisweb.co.uk/api/v01/help), and notes of re-supplied and missing force data from the [data.police.uk change log](https://data.police.uk/changelog/). Every panel carries a contract recording provenance, coverage, geography vintage and treatment definition; every estimator names its identifying assumption and ships with a placebo or pre-trend diagnostic. There are six vignettes including [Evaluating a stop and search surge](https://cran.r-project.org/web/packages/streetlamp/vignettes/evaluating-a-surge.html) and [Research validation](https://cran.r-project.org/web/packages/streetlamp/vignettes/research-validation.html).
+
+
+
+
+
+### Ecology
+
+[bodycon](https://cran.r-project.org/package=bodycon) v0.2.1: Calculates animal body condition indices from measurements of body size and mass. Methods include residual-based ordinary least squares, the scaled mass index (SMI) using standardized major axis (SMA) regression, and SMI using robust SMA regression. Visualization tools support comparison of indices and assessment of the suitability of these approaches. See [Krebs and Singleton (1993)](https://connectsci.au/zo/article-abstract/41/4/317/43085/Indexes-of-Condition-for-Small-Mammals?redirectedFrom=fulltext), [Peig and Green (2009)](https://nsojournals.onlinelibrary.wiley.com/doi/10.1111/j.1600-0706.2009.17643.x), and [Warton et al. (2012)](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/j.2041-210X.2011.00153.x) for background and the [vignette](https://cran.r-project.org/web/packages/bodycon/vignettes/bodycon.html) to get started.
+
+
+
+[RSYC](https://cran.r-project.org/package=RSYC) v0.2.0: Provides published remote sensing-based yield curves for above ground biomass and total volume across Canada, as described in [Tompalski et al. (2024)](https://www.sciencedirect.com/science/article/pii/S0378112724002068?via%3Dihub) and [Tompalski et al. (2025)](https://academic.oup.com/forestry/article/99/2/cpaf067/8315895?login=false). Models are available for 150 km tiles and four levels of Canada's ecological land classification. Functions help users find curves by species and area, estimate yield at a given stand age, calibrate curves to local observations, and build spatial yield-curve datasets. Look [here](https://github.com/ptompalski/RSYC) for documentation.
+
+![](RSYC.png){fig-alt="Biomass yield curves for Canada"}
+
+### Epidemiology
+
+[EpiExposure](https://cran.r-project.org/package=EpiExposure) v0.1.0: Supports modeling and interpretation of environmental exposure-lag-response relationships in plant disease epidemiology using distributed lag non-linear models. Provides functions for defining complete exposure profiles, evaluating model identifiability, summarizing lag-specific and period-specific effects, performing sensitivity analyses, simulating environmental exposure scenarios, predicting plant disease outcomes, quantifying yield and economic losses, and evaluating individual and ensemble models.  Builds on the framework implemented in the `dlnm` package and described by [Gasparrini (2011)](https://www.jstatsoft.org/article/view/v043i08). There are seven vignettes including [Get started](https://cran.r-project.org/web/packages/EpiExposure/vignettes/pkgdown.html) and [Understanding Effects](https://cran.r-project.org/web/packages/EpiExposure/vignettes/understanding-effects.html).
+
+![](EpiExposure.png){fig-alt="Plots of mean temperature vs lag"}
+
+
+### Genomics
+
+[WSSmod](https://cran.r-project.org/package=WSSmod) v0.1.0: Computes Weighted Sum Score module-level summaries from proteomic data. Protein-level values are sign-aligned to their association with core biomarkers and combined within [STRING](https://string-db.org/) network modules, weighted by network connectivity and association strength. Bundled reference modules and a fitted `joinet` model also allow all module scores to be predicted from age, sex and a small panel of plasma biomarkers, without measuring the full proteomic panel. The method is described in [Butler et al. (2026)](https://www.medrxiv.org/content/10.64898/2026.08.14.26360394v2). There are three vignettes including [Calculating Weighted Sum Scores](https://cran.r-project.org/web/packages/WSSmod/vignettes/calculating-wss.html) and [Predicting Weighted Sum Scores from plasma biomarkers
+](https://cran.r-project.org/web/packages/WSSmod/vignettes/predicting-wss.html).
+
+![](WSSmod.png){fig-alt="Boxplots of predicted scores"}
+
+
+
+
+
+### Insurance
+
+[baggingReserve](https://cran.r-project.org/package=baggingReserve) v0.2.0: Implements functions for individual claim-level loss reserving in non-life insurance, and provide the means to check claim-level reserves against the payments. A data contract turns a table of claims and a table of payment transactions into a claim-by-development-year panel at a valuation date and a recursion engine completes the payment history of every reported claim one development year ahead. Payments for incurred-but-not-reported claims are added from chain-ladder claim counts and the average predicted payment per development year. Back-tests score a prediction and a reference method against realized payments by calendar year and component. The default estimator is the method of [Janoušek and Pešta (2025)](https://link.springer.com/article/10.1007/s00362-025-01715-9). See the vignettes [A short tour](https://cran.r-project.org/web/packages/baggingReserve/vignettes/baggingReserve.pdf) and [Bagging reserve](https://cran.r-project.org/web/packages/baggingReserve/vignettes/baggingReserve-jss.pdf).
+
+[capnet](https://cran.r-project.org/package=capnet) v0.4.1: Implements contribution-capped regularization to directly bound per-feature contributions in predictive models. Includes quasi-Newton optimization for unbounded fits and projected proximal gradient for finite coefficient bounds, as well as cross-validation, walk-forward fitting and prediction, and plotting utilities. References: [Andrew and Gao (2007)](https://dl.acm.org/doi/10.1145/1273496.1273501) and [Friedman et al. (2010)](https://www.jstatsoft.org/article/view/v033i01) See the [vignette](https://cran.r-project.org/web/packages/capnet/vignettes/capnet_guide.html).
+
+![](capnet.png){fig-alt="Visualization of coefficient redistribution"}
+
+### Machine Learning
+
+[survlearning](https://cran.r-project.org/package=survlearning) v0.3.8: Provides a small formula-based interface for fitting, tuning, predicting, and comparing statistical learning models for right-censored survival and reliability data and includes censoring-aware evaluation, reusable stratified, grouped and temporal validation, and nested tuning. Supports paired assessment intervals, censoring-weighted calibration measures and cross-validated convex combinations of survival curves. Distinguishes risk scores, survival probabilities and median survival times. Methodological references include [Simon et al. (2011)](https://www.jstatsoft.org/article/view/v039i05) and [Ishwaran et al. (2008)](https://projecteuclid.org/journals/annals-of-applied-statistics/volume-2/issue-3/Random-survival-forests/10.1214/08-AOAS169.full). There are six vignettes including [Paired comparison](https://cran.r-project.org/web/packages/survlearning/vignettes/comparison-stacking.html) and [Survival SVMS](https://cran.r-project.org/web/packages/survlearning/vignettes/svm-learning.html).
+
+### Maps
+
+[bigcurve](https://cran.r-project.org/package=bigcurve) v0.6.0: Densify lines adaptively, as required by the curvature a map projection imposes on them. Edges are read as great circle arcs, and vertices are inserted along them only where the projected curve deviates from a straight chord by more than a tolerance measured on the map, following the adaptive resampling method of the `d3-geo` `JavaScript` library described in [Bostock (2016)](https://github.com/d3/d3-geo). Projections are computed with the [`PROJ`](https://proj.org/) coordinate transformation library, so any coordinate reference system it supports can be a target. Inputs can be coordinate matrices, segment meshes or vertex pool topology from `wkpool`, and edges shared by neighboring polygons receive identical new vertices. See the [vignette](https://cran.r-project.org/web/packages/bigcurve/vignettes/bigcurve-and-s2.html).
+
+![](bigcurve.png){fig-alt="Mercator projection with tessellations marked"}
+
+### Marketing
+
+[mediaPlanR](https://cran.r-project.org/package=mediaPlanR) v2.0.0: Provides reach and exposure distribution models for media planning. Functions exact these distributions under random duplication. Models include the Beta-Binomial accumulation model and its multi-vehicle version of [Metheringham (1964)](https://www.tandfonline.com/doi/abs/10.1080/00218499.1964.12519751), the ad hoc duplication and accumulation formulas of [Agostini (1961)](https://www.tandfonline.com/doi/abs/10.1080/00218499.1961.12519620) and [Hofmans (1966)](https://journals.sagepub.com/doi/10.1177/002224376600300307), and the multivariate exposure distribution models of [Danaher (1991)](https://journals.sagepub.com/doi/10.1177/002224379102800311), [Leckenby and Rice (1986)](https://www.tandfonline.com/doi/abs/10.1080/00913367.1986.10673014) and other models. Also included are an explicitly scoped Negative-Binomial count approximation, the fitting of the Beta-Binomial model to an observed reach, and the evaluation of predicted exposure distributions against observed ones. See the [vignette](https://cran.r-project.org/web/packages/mediaPlanR/vignettes/mediaPlanR-intro.html).
+
+
+### Mathematics
+
+[largecardinals](https://cran.r-project.org/package=largecardinals) v0.1.0: Provides native symbolic descriptions of large cardinals, typed formulas, explicit theory contexts, curated mathematical implications and bounded exact finite models. Optional graph exports retain relation kinds, hypotheses and evidence. Symbolic descriptions do not assert existence, and catalogue premises are distinguished from checked derivation steps. See the [vignette](https://cran.r-project.org/web/packages/largecardinals/vignettes/semantics.html).
+
+[theaitetos](https://cran.r-project.org/package=theaitetos) v0.1.1: Establishes a deterministic geometric extension framework honoring the ancient mathematical foundations of Theaetetus of Athens (400 BC). Incorporates the stereometric proofs on the regular octahedron later recorded in Plato (ca. 369 BC) "Theaetetus"  and Euclid (ca. 300 BC). To achieve operational utility, the architecture delivers a high-level computational core engine that abstracts complex 3D-to-2D vector projections and scalar wave superpositions, eliminating low-level reprogramming. It integrates a standardized visualization layer built upon `ggplot2` to render high-resolution continuous scalar fields and provides a runtime-configurable selection interface across multiple physical and biological dimensions. Operates under the modern paradigm of a hypothetical holographic universe by referencing the foundational concepts of [Hooft (1993)](https://arxiv.org/abs/gr-qc/9310026) and [Susskind (1995)](https://pubs.aip.org/aip/jmp/article-abstract/36/11/6377/393915/The-world-as-a-hologram?redirectedFrom=fulltext) to project Euclidean invariants onto a lower-dimensional boundary plane. See the vignettes [KataLog: Crystal & Capsid Symmetries](https://cran.r-project.org/web/packages/theaitetos/vignettes/KataLog_CapsidCrystal.html) and [The ‘theaitetos’ Framework](https://cran.r-project.org/web/packages/theaitetos/vignettes/theaitetos.html).
+
+![](theaitetos.png){fig-alt="Image of comparative scalar field analysis"}
+
+### Medical Applications
+
+[dicomtk](https://cran.r-project.org/package=dicomtk) v0.1.0: Implements an interface to the [DICOM Toolkit](https://dicom.offis.de/en/), providing native `R` bindings for reading, writing, modifying, and visualizing Digital Imaging and Communications in Medicine, [DICOM](https://www.dicomstandard.org/) files. Features include `tidyverse`-compliant data structures, `ggplot2`-based image visualization, interactive `Shiny` viewers, `PACS` networking, structured report handling, deidentification, and integration with local and cloud-based large language models via `Ollama` and `OpenAI`-compatible APIs for AI-assisted medical image analysis. There are five vignettes including [Getting Started](https://cran.r-project.org/web/packages/dicomtk/vignettes/getting-started.html) and [DiCOM Image Visualization](https://cran.r-project.org/web/packages/dicomtk/vignettes/image-visualization.html).
+
+![](dicomtk.png){fig-alt="Image with maximum intensity projection maps"}
+
+
+[dsFedAteClient](https://cran.r-project.org/package=dsFedAteClient) v0.1.3: Provides functions to orchestrate the federated estimation of the average treatment effect across multiple independent randomized controlled trials, each held on a separate data server. Implements in a federated way the g-formula estimator from Khellaf, [Bellet and Josse (2025)](https://arxiv.org/abs/2410.16870), including variance estimation and optional adjustment for study-specific intercept shifts. See the [vignette](https://cran.r-project.org/web/packages/dsFedAteClient/vignettes/federated_rct.html).
+
+[emplikDTA](https://cran.r-project.org/package=emplikDTA) v0.1.0: Estimates diagnostic accuracy for continuous markers in two or three independent ordered groups. Provides empirical receiver operating characteristic curves and surfaces, empirical likelihood inference for the area under the curve and the volume under the surface, and kernel-based selection of diagnostic thresholds. Three-class empirical likelihood methods are described in [To, Adimari, and Chiogna (2024)](https://journals.sagepub.com/doi/10.1177/09622802241238998). There are nine vignettes including [Three-class ROC analysis](https://cran.r-project.org/web/packages/emplikDTA/vignettes/example_ADNeuro.html) and [Guide to the auc function](https://cran.r-project.org/web/packages/emplikDTA/vignettes/example_auc.html).
+
+![](emplikDTA.png){fig-alt="Empiricl ROC crves"}
+
+[gst](https://cran.r-project.org/package=gst) v0.4.0: Design and evaluate global statistical tests that combine several endpoints into one test, including O'Brien's ordinary and generalized least squares tests [O'Brien (1984)](https://www.jstor.org/stable/2531158?origin=crossref), power and sample size calculations, and an O'Brien-based truncated closed testing procedure [Luo et al. (2025)](https://onlinelibrary.wiley.com/doi/10.1002/pst.70010). Two `shiny` applications support interactive power calculation and the creation of forest plots for multiple endpoints from summary statistics. There are four vignettes including [GST Power App](https://cran.r-project.org/web/packages/gst/vignettes/gst_power_app.html) and [O’Brien’s Test](https://cran.r-project.org/web/packages/gst/vignettes/obrien.html).
+
+![](gst.png){fig-alt="Forest Plot"}
+:::
+
+::: {.column width="10%"}
+
+:::
+
+::: {.column width="45%"}
+
+### Medical Applications Continued
+
+[menstrualcycleR](https://cran.r-project.org/package=menstrualcycleR) v1.1.2: Implements Phase-Aligned Cycle Time Scaling for menstrual cycle data, placing observations from cycles of differing length onto a common continuous timeline that accounts for variability in ovulation timing. Provides cycle time variables anchored on either menses onset or ovulation, summaries of how ovulation was determined in each cycle, and plotting functions for cycle-aligned outcomes. Methods are described in [Nagpal et al. (2025)](https://www.sciencedirect.com/science/article/pii/S0306453025003075?via%3Dihub). See the vignettes [Getting Started](https://cran.r-project.org/web/packages/menstrualcycleR/vignettes/menstrualcycleR-overview.html) and [Preparing Your Data](https://cran.r-project.org/web/packages/menstrualcycleR/vignettes/preparing-your-data.html).
+
+![](menstrual.png){fig-alt="Phase Plot"}
+
+[PathoFMPred](https://cran.r-project.org/package=PathoFMPred) v0.1.0: Provides portable cancer-specific partial least squares regression and partial least squares with linear discriminant analysis model collections from pathology foundation-model representations. Feature and outcome tables are linked by explicit patient identifiers, repeated slide rows are pooled at patient level, and model development uses nested cross-validation before final fitting. The source package contains no fitted foundation-model parameters, embeddings, patient-level data, or atlas registry. Users may download a separately licensed, checksum-verified Prov-GigaPath collection after installation, or load authorized collections from local files. Outputs are research estimates without external-validation or clinical-use claims. The methods build on [Wold et al. (2001)](https://www.sciencedirect.com/science/article/abs/pii/S0169743901001551?via%3Dihub) and [Barker and Rayens (2003)](https://analyticalsciencejournals.onlinelibrary.wiley.com/doi/10.1002/cem.785). See the [vignette](https://cran.r-project.org/web/packages/PathoFMPred/vignettes/PathoFMPred-workflow.html).
+
+
+
+[rplatypus](https://cran.r-project.org/package=rplatypus) v0.3.1: Provides semantic segmentation and object detection for medical images, from a folder of pictures to a trained model and a figure. Architectures, losses and training run on `PyTorch` through `pyplatypus`, a `Python` package which is installed and isolated automatically; nothing has to be set up by hand. `R` functions read and combine masks, draw boxes, plot, and compare models. There are eight vignettes including [Finding blood cells with YOLOv3](https://cran.r-project.org/web/packages/rplatypus/vignettes/blood-cells.html) and [Retinal vessels](https://cran.r-project.org/web/packages/rplatypus/vignettes/retinal-vessels.html).
+
+![](rplatypus.jpeg){fig-alt="Image of blood cells with prediciton boxes"}
+
+
+
+
+### Pharma
+
+[MVPapp](https://cran.r-project.org/package=MVPapp) v1.1.0: Implements an interactive `shiny` application for exploring pharmacometrics models with minimal setup. Users can explore model structures, parameters and dosing regimens with `mrgsolve`, and compare simulations with observed data. Additional features include parameter sensitivity analysis, non-compartmental analysis, data exploration, variability assessment with virtual populations, and optional AI-assisted model translation. For design considerations of the app, see [Choy et al. (2025)](https://ascpt.onlinelibrary.wiley.com/doi/10.1002/psp4.70023). There are five vignettes including [Scripting](https://cran.r-project.org/web/packages/MVPapp/vignettes/scripting.html) and [Using AI](https://cran.r-project.org/web/packages/MVPapp/vignettes/using-ai.html), but look [here](https://stevechoy.github.io/MVPapp/) to get started.
+
+
+![](MVPapp.png){fig-alt="Correlation Plots"}
+
+
+### Probability
+
+[UnitTrans](https://cran.r-project.org/package=UnitTrans) v0.2.0: Builds new probability distributions on (0,1) by applying a monotone transformation (rational, exponential, logit, tanh, probit, complementary log-log) to a baseline random variable Y with any available d/p/q/r functions. Provides density, distribution, quantile and random generation functions, maximum likelihood fitting with information criteria, profile-likelihood and bootstrap confidence intervals, automatic model search over baseline/transformation pairs, goodness-of-fit tests with parametric bootstrap, moments, hazard and simulation studies. See the [vignette](https://cran.r-project.org/web/packages/UnitTrans/vignettes/workflow.html).
+
+
+[wsgnstat](https://cran.r-project.org/package=wsgnstat) v0.1.2: Implements the two-piece exponential power distribution on the line ([Fernández and Steel (1998)](https://www.tandfonline.com/doi/abs/10.1080/01621459.1998.10474117) and its wrapped version on the circle ([Ehlers (2015)](https://www.tandfonline.com/doi/abs/10.1080/01966324.2014.969460). Given the mixing variable, the variable is uniform on an interval that contains the location. Functions include density, distribution and quantile functions, random generation from the mixture, and the characteristic function and trigonometric moments for every shape parameter. The wrapped density adds an Euler-Maclaurin tail to the image sum, so small shapes are covered. A pure `C` back-end does the numerics. See the [vignette](https://cran.r-project.org/web/packages/wsgnstat/vignettes/wsgnstat.html).
+
+![](wsgnstat.png){fig-alt="Density Plots"}
+
+### Random Graphs
+
+[Bstergm](https://cran.r-project.org/package=Bstergm) v0.1.0: Bayesian inference for separable temporal exponential random graph models (STERGMs) of dynamic binary networks and for the separable two-layer STERGMs of dynamic signed networks. Each transition is decomposed into the formation and persistence of ties (and, for signed networks, of their signs); the resulting doubly-intractable posteriors are sampled with approximate exchange algorithms based on adaptive Metropolis-Hastings or adaptive direction sampling. See the [vignette](https://cran.r-project.org/web/packages/Bstergm/vignettes/Bstergm.html).
+
+![](Bstergm.png){fig-alt="Examples of seperable random graphs"}
+
+
+### Statistics
+
+[BATTS](https://cran.r-project.org/package=BATTS) v0.4.0: Implements boosting and Bayesian additive tree methods for two-sample comparison through density ratio estimation, following [Awaya, Xu, and Ma (2025)](https://arxiv.org/abs/2508.03059) and supports both point estimation and uncertainty quantification via Bayesian additive tree ensembles. See the [vignette](https://cran.r-project.org/web/packages/BATTS/vignettes/BATTS-introduction.html).
+
+![](BATTS.png){fig-alt="Diagnostics plots around posterior distribution"}
+
+[DDAWASS](https://cran.r-project.org/package=DDAWASS) v1.0.0: Provides S4 classes and methods for the analysis of data described by discrete distributions with finite support (e.g. frequency distributions of ratings, scores or counts observed on groups of individuals), using the L2 Wasserstein metric between quantile functions. It is the discrete counterpart of `HistDAWass` and provides exact Wasserstein distances (in `C++`), barycenters, Wasserstein variance, covariance and correlation, k-means and hierarchical clustering, quantile-based principal component and multiple factor analysis, two-component linear regression and reliability (Cronbach's alpha) indices. See [Crocetta et al. (2025)](https://link.springer.com/article/10.1007/s11135-024-01956-0). There are six vignettes including [Clustering discrete distributional data](https://cran.r-project.org/web/packages/DDAWASS/vignettes/d-pca.html) and [PCA for discrete distributional data](https://cran.r-project.org/web/packages/DDAWASS/vignettes/c-clustering.html).
+
+![](DDAWASS.png){fig-alt="Spanish fan quartile plot"}
+
+
+
+[F2Adonis2](https://cran.r-project.org/package=F2Adonis2) v0.1.1: Implements the F2 statistic of [Anderson et al. (2017)](https://onlinelibrary.wiley.com/doi/10.1111/anzs.12176) for permutational multivariate analysis of variance on dissimilarity matrices. The F2 statistic uses group-specific dispersion estimates, so group centroids can be compared when dispersions differ and group sizes are unequal. P-values are obtained by permutation, bootstrap, or bias-adjusted bootstrap. See the vignettes [Introduction](https://cran.r-project.org/web/packages/F2Adonis2/vignettes/Introduction_to_F2Adonis2.html) and [PKD_Subsample_Study](https://cran.r-project.org/web/packages/F2Adonis2/vignettes/PKD_Subsample_Study.html).
+
+![](F2Adonis2.png){fig-alt="Plot of multivariate dispersions"}
+
+
+
+[glmfsa](https://cran.r-project.org/package=glmfsa) v1.0.1: Fits sparse generalized linear models under an exact cardinality constraint using the Feature Selection with Annealing method of [Barbu et al. (2017)](https://ieeexplore.ieee.org/document/7437490). Rather than inducing sparsity through an L1 (lasso-type) penalty, FSA alternates a gradient step on the loss with a step that removes the lowest-magnitude coefficients according to an annealing schedule, so the user specifies the number of variables directly and the surviving coefficients carry no shrinkage bias. The working design matrix physically shrinks as iterations proceed, which makes the cost of a fit fall over time and the method well suited to problems with very many features. Gaussian, binomial, Poisson, multinomial, multi-response Gaussian and Cox proportional hazards families are supported, with robust Lorenz and smoothed support vector machine (SVM) losses available for classification with noisy labels. Dense and sparse design matrices are both handled, and the interface mirrors that of the `glmnet` package. See the vignettes [Getting Started](https://cran.r-project.org/web/packages/glmfsa/vignettes/glmfsa-intro.html) and [glmfsa and glmnet](https://cran.r-project.org/web/packages/glmfsa/vignettes/glmfsa-vs-glmnet.html).
+
+![](glmfsa.png){fig-alt="Performance over iterations"}
+
+[pcdreg](https://cran.r-project.org/package=pcdreg) v0.1.0: Fits semiparametric regression models to panel count data, that is, to recurrent event processes observed only at intermittent examination times, allowing covariates to be time-varying. The proportional rate model is fitted by nonparametric maximum likelihood through an expectation-maximization algorithm under a working Poisson assumption, while inference does not require that assumption to hold; two computationally inexpensive covariance estimators are provided, a robust sandwich estimator that remains consistent when the Poisson assumption fails and an efficient information estimator. The proportional means model is fitted by the estimating equation of [Hu, Sun and Wei (2003)](https://projecteuclid.org/journals/bernoulli/volume-30/issue-4/A-robust-approach-for-regression-analysis-of-panel-count-data/10.3150/23-BEJ1713.full). Methods for the rate model are described in [Sun et al. (2024)](https://projecteuclid.org/journals/bernoulli/volume-30/issue-4/A-robust-approach-for-regression-analysis-of-panel-count-data/10.3150/23-BEJ1713.full). There are three vignettes [Where pcdreg fits among R packages for panel count data](https://cran.r-project.org/web/packages/pcdreg/vignettes/comparison.html) and [Regression Analysis](https://cran.r-project.org/web/packages/pcdreg/vignettes/pcdreg.html).
+
+
+### Surveys
+
+[ezrsurvey](https://cran.r-project.org/package=ezrsurvey) v0.8.0: Provides functions to simplify the day-to-day work of research and insights professionals who analyse consumer and customer survey data but have limited coding experience. Wraps common `tidyverse` patterns into single-line functions for the tasks these teams repeat constantly: loading and combining survey exports, `SPSS` and `Stata` files, turning questions into percentages and summaries, recoding rating and Net Promoter scales, deriving demographics such as age cohorts and regions, modelling the drivers of satisfaction, checking sampling precision, selecting illustrative open-text comments, and producing presentation-ready charts and reports. [Deming and Stephan (1940)](https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-11/issue-4/On-a-Least-Squares-Adjustment-of-a-Sampled-Frequency-Table/10.1214/aoms/1177731829.full) and [Carbonell and Goldstein (1998)](https://dl.acm.org/doi/10.1145/290941.291025) for background. There are five vignettes including [Getting started](https://cran.r-project.org/web/packages/ezrsurvey/vignettes/ezrsurvey.html) and [How to write a survey report with Quarto in R](https://cran.r-project.org/web/packages/ezrsurvey/vignettes/quarto-reports.html).
+
+![](ezrsurvey.png){fig-alt="Plot comparing two events"}
+
+[FactorialSurvey](https://cran.r-project.org/package=FactorialSurvey) v0.4.0: Provides an integrated workflow for factorial survey experiments. Functions construct D-efficient sets of vignettes from a factorial structure and reports their D  and A efficiency following [Kuhfeld, Tobias and Garratt (1994)](https://journals.sagepub.com/doi/10.1177/002224379403100408), allocate them to blocks and to respondents in carryover-balanced orders, render them as prose, write them out for survey platforms, simulate responses to evaluate statistical power, estimate beta regression models for bounded ratings and logit models for yes/no responses, and derive predictions, average marginal effects, marginal willingness to pay and expected willingness to pay for complete policy scenarios. See [Hanemann (1989)](https://onlinelibrary.wiley.com/doi/10.2307/1242685), and [Tanaka et al. (2027)](https://www.sciencedirect.com/science/article/pii/S0965856426004349?via%3Dihub) for background and the [vignette](https://cran.r-project.org/web/packages/FactorialSurvey/vignettes/FactorialSurvey.html) to get started.
+
+![](FactorialSurvey.png){fig-alt="Plot of willingness to pay"}
+
+### Time Series
+
+[msarima](https://cran.r-project.org/package=msarima) v0.1.0: Fit, forecast and simulate autoregressive integrated moving average (ARIMA) models with more than one seasonal component, following Lisi and [Grigoletto (2025)](https://onlinelibrary.wiley.com/doi/10.1002/for.3283). Series observed at high frequency often display several seasonal cycles at once, such as the daily and the weekly pattern of hourly data, which a single seasonal ARIMA operator cannot represent. Estimation is performed by conditional maximum likelihood through numerical optimization, with support for fixed coefficients and a constant term. Multi-seasonal Ljung-Box and Monti portmanteau tests, following [Grigoletto and Lisi (2026)](https://arxiv.org/abs/2609.32381), seasonal correlograms, forecasts with prediction intervals, and simulation from a model specification or from a fitted model are also provided. See the [vignette](https://cran.r-project.org/web/packages/msarima/vignettes/msarima.html).
+
+
+![](msarima.png){fig-alt="ACF lag plot showing multiple overalpping seasonal cycles"}
+
+[stlpro](https://cran.r-project.org/package=stlpro) v0.1.0: Implements in `R` and `C++`the Seasonal-Trend decomposition procedure based on LOESS that was developed by [Cleveland, Cleveland, McRae, and Terpenning (1990)](https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/stl-a-seasonal-trend-decomposition-procedure-based-on-loess.pdf) . The package supports missing values, fractional seasonal periods, multiplicative decompositions, and cross-validation based selection of the seasonal smoothing window. See the [vignette](https://cran.r-project.org/web/packages/stlpro/vignettes/stlpro.html).
+
+![](stlpro.png){fig-alt="Plots showing time series composition"}]
+
+
+### Utilities
+
+[quartodown](https://cran.r-project.org/package=quartodown) v0.1.1: Builds  package websites with `Quarto`. The whole site, help pages and vignettes included, is rendered by `Quarto` and enables the use of `Quarto` features such as callouts to code annotations. Functions mentioned in code link to their help pages, with hover tooltips. See the vignettes [Get started](https://cran.r-project.org/web/packages/quartodown/vignettes/quartodown.html) and [Customizing your site](https://cran.r-project.org/web/packages/quartodown/vignettes/customizing.html).
+
+
+
+### Visualization
+
+[ggindex](https://cran.r-project.org/package=ggindex) v0.1.1: Provides  `ggplot2` geom that highlights selected observations of a plot, such as points of a scatter plot, events on a line chart or features on a map, with numbered markers and lists their descriptions in a legend keyed by the same numbers, as on an annotated map. There are four vignettes including [Get started](https://cran.r-project.org/web/packages/ggindex/vignettes/ggindex.html) and [Number Markers](https://cran.r-project.org/web/packages/ggindex/vignettes/ggindex.html).
+
+![](ggindex.png){fig-alt="Plot of distribution wiht marked points"}
+
+
+[vcdinteractive](https://cran.r-project.org/package=vcdinteractive) v0.1.1: Enables interactive versions of the displays of the `vcd` and `vcdExtra` packages, rendered as `htmlwidgets`. Mosaic, association, sieve and doubledecker plots share one widget in which variables can be reordered, added or removed and split directions changed on the fly. Tiles report observed and expected counts on hover, several kinds of residuals can be used for shading.  The displays follow the strucplot framework of [Meyer, Zeileis and Hornik (2006)](https://www.jstatsoft.org/article/view/v017i03). There are seven vignettes including: [Fitting discrete distributions](https://cran.r-project.org/web/packages/vcdinteractive/vignettes/discrete-distributions.html) and [Residuals for mosaic plots](https://cran.r-project.org/web/packages/vcdinteractive/vignettes/residuals.html)
+
+![](vcdinteractive.png){fig-alt="Example of interactive mosaic plot"}
+
+
+
+
+:::
+
+
+::::
+
